@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { CalendarIcon, MapPin, Phone, Mail } from 'lucide-react'
+import { CalendarIcon, MapPin, Phone, Mail, CheckCircle } from 'lucide-react'
 import { format } from 'date-fns'
 
 export default function ContactPage() {
@@ -19,25 +19,36 @@ export default function ContactPage() {
   })
   const [selectedDate, setSelectedDate] = useState<Date>()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
-    
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
-    console.log('Form submitted:', {
-      ...formData,
-      preferredDate: selectedDate
-    })
-    
-    // Reset form
-    setFormData({ name: '', email: '', shootType: '', message: '' })
-    setSelectedDate(undefined)
-    setIsSubmitting(false)
-    
-    alert('Thank you for your inquiry! We\'ll get back to you within 24 hours.')
+    setSubmitError('')
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+          serviceType: formData.shootType || undefined,
+          phone: undefined,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data?.error || 'Submission failed.')
+      setSubmitted(true)
+      setFormData({ name: '', email: '', shootType: '', message: '' })
+      setSelectedDate(undefined)
+    } catch (err: unknown) {
+      setSubmitError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -61,6 +72,23 @@ export default function ContactPage() {
           {/* Contact Form */}
           <div>
             <h2 className="text-2xl font-semibold mb-6 font-sora">Send Us a Message</h2>
+
+            {submitted ? (
+              <div className="bg-green-50 border border-green-200 rounded-xl p-8 text-center">
+                <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold mb-2 font-sora">Message Sent!</h3>
+                <p className="text-muted-foreground">
+                  Thank you for reaching out. We'll get back to you within 24 hours.
+                </p>
+                <Button
+                  variant="outline"
+                  className="mt-6"
+                  onClick={() => setSubmitted(false)}
+                >
+                  Send Another Message
+                </Button>
+              </div>
+            ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
@@ -153,15 +181,20 @@ export default function ContactPage() {
                 />
               </div>
 
-              <Button 
-                type="submit" 
-                size="lg" 
+              {submitError && (
+                <p className="text-sm text-red-600 bg-red-50 rounded-lg px-4 py-3">{submitError}</p>
+              )}
+
+              <Button
+                type="submit"
+                size="lg"
                 className="w-full bg-primary hover:bg-primary/90"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? 'Sending...' : 'Send Message'}
+                {isSubmitting ? 'Sending…' : 'Send Message'}
               </Button>
             </form>
+            )}
           </div>
 
           {/* Contact Information */}

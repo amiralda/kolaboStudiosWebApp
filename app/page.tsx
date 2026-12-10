@@ -1,4 +1,5 @@
 import { Hero } from '@/components/hero'
+import { SessionSelector } from '@/components/session-selector'
 import { FeaturedGallery } from '@/components/featured-gallery'
 import { TestimonialsSlider } from '@/components/testimonials-slider'
 import { InstagramFeed } from '@/components/instagram-feed'
@@ -9,6 +10,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <SessionSelector />
       <FeaturedGallery />
       <TestimonialsSlider />
       <InstagramFeed />

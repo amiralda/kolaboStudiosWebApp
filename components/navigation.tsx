@@ -105,8 +105,11 @@ export function Navigation() {
               </Link>
             )}
 
+            <Button asChild variant="outline" className="border-primary text-primary hover:bg-primary/5">
+              <Link href="/plan">Plan My Session</Link>
+            </Button>
             <Button asChild className="bg-primary hover:bg-primary/90">
-              <Link href="/contact">Book Now</Link>
+              <Link href="/booking">Book Now</Link>
             </Button>
           </div>
 

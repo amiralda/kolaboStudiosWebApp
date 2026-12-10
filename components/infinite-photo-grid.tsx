@@ -1,12 +1,36 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { ChevronLeft, ChevronRight, X, Calendar, MapPin, Tag } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X, Calendar, MapPin, Tag, Heart, Sparkles } from 'lucide-react'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import type { PhotoMetadata } from '@/lib/gallery-data'
+
+const STORAGE_KEY = "kolabo_session_plan"
+
+function getFavorites(): string[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return []
+    return JSON.parse(raw)?.favoritePhotoIds ?? []
+  } catch { return [] }
+}
+
+function toggleStoredFavorite(id: string): string[] {
+  const favorites = getFavorites()
+  const next = favorites.includes(id)
+    ? favorites.filter((x) => x !== id)
+    : [...favorites, id]
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    const plan = raw ? JSON.parse(raw) : {}
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...plan, favoritePhotoIds: next }))
+  } catch {}
+  return next
+}
 
 interface InfinitePhotoGridProps {
   photos: PhotoMetadata[]
@@ -15,10 +39,20 @@ interface InfinitePhotoGridProps {
 
 export function InfinitePhotoGrid({ photos, category }: InfinitePhotoGridProps) {
   const [selectedImage, setSelectedImage] = useState<number | null>(null)
-  const { displayedPhotos, hasMore, isLoading } = useInfiniteScroll({ 
-    photos, 
-    itemsPerPage: 12 
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    if (typeof window === 'undefined') return []
+    return getFavorites()
   })
+  const { displayedPhotos, hasMore, isLoading } = useInfiniteScroll({
+    photos,
+    itemsPerPage: 12
+  })
+
+  const handleFavoriteToggle = useCallback((id: string, e?: React.MouseEvent) => {
+    e?.stopPropagation()
+    const next = toggleStoredFavorite(id)
+    setFavorites(next)
+  }, [])
 
   const nextImage = () => {
     if (selectedImage !== null) {
@@ -42,39 +76,71 @@ export function InfinitePhotoGrid({ photos, category }: InfinitePhotoGridProps) 
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {displayedPhotos.map((photo) => (
-          <div
-            key={photo.id}
-            className="relative aspect-[3/4] cursor-pointer group overflow-hidden rounded-lg"
-            onClick={() => openLightbox(photo)}
-          >
-            <Image
-              src={photo.src || "/placeholder.svg"}
-              alt={photo.alt}
-              fill
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
-              loading="lazy"
-            />
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors duration-300" />
-            
-            {/* Photo overlay info */}
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-              <div className="absolute bottom-4 left-4 right-4 text-white">
-                {photo.title && (
-                  <h3 className="font-semibold text-sm mb-1 bg-black/50 px-2 py-1 rounded">
-                    {photo.title}
-                  </h3>
-                )}
-                {photo.date && (
-                  <p className="text-xs bg-black/50 px-2 py-1 rounded inline-block">
-                    {new Date(photo.date).toLocaleDateString()}
-                  </p>
-                )}
+        {displayedPhotos.map((photo) => {
+          const isFav = favorites.includes(photo.id)
+          return (
+            <div
+              key={photo.id}
+              className="relative aspect-[3/4] cursor-pointer group overflow-hidden rounded-lg"
+              onClick={() => openLightbox(photo)}
+            >
+              <Image
+                src={photo.src || "/placeholder.svg"}
+                alt={photo.alt}
+                fill
+                className="object-cover transition-transform duration-300 group-hover:scale-105"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors duration-300" />
+
+              {/* Favorite button */}
+              <button
+                className={`absolute top-3 right-3 z-10 rounded-full p-2 transition-all opacity-0 group-hover:opacity-100 ${
+                  isFav ? 'bg-primary text-white opacity-100' : 'bg-black/40 text-white hover:bg-primary'
+                }`}
+                onClick={(e) => handleFavoriteToggle(photo.id, e)}
+                aria-label={isFav ? "Remove from inspirations" : "Add to inspirations"}
+              >
+                <Heart className={`w-4 h-4 ${isFav ? 'fill-white' : ''}`} />
+              </button>
+
+              {/* Photo overlay info */}
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <div className="absolute bottom-4 left-4 right-4 text-white">
+                  {photo.title && (
+                    <h3 className="font-semibold text-sm mb-1 bg-black/50 px-2 py-1 rounded">
+                      {photo.title}
+                    </h3>
+                  )}
+                  {photo.date && (
+                    <p className="text-xs bg-black/50 px-2 py-1 rounded inline-block">
+                      {new Date(photo.date).toLocaleDateString()}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
+
+      {/* Favorites CTA bar */}
+      {favorites.length > 0 && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white rounded-2xl shadow-xl border px-6 py-3 flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <Heart className="w-5 h-5 text-primary fill-primary" />
+            <span className="text-sm font-medium">
+              {favorites.length} inspiration{favorites.length !== 1 ? 's' : ''} saved
+            </span>
+          </div>
+          <Button asChild size="sm">
+            <Link href="/plan">
+              <Sparkles className="w-4 h-4 mr-1.5" />
+              Plan My Session
+            </Link>
+          </Button>
+        </div>
+      )}
 
       {/* Loading indicator */}
       {isLoading && (
@@ -200,6 +266,35 @@ export function InfinitePhotoGrid({ photos, category }: InfinitePhotoGridProps) 
                         {photos[selectedImage].dimensions!.width} × {photos[selectedImage].dimensions!.height}
                       </div>
                     )}
+                  </div>
+
+                  {/* Add to Session CTA */}
+                  <div className="pt-4 border-t space-y-2">
+                    {(() => {
+                      const photoId = photos[selectedImage].id
+                      const isFav = favorites.includes(photoId)
+                      return (
+                        <>
+                          <Button
+                            variant={isFav ? "default" : "outline"}
+                            size="sm"
+                            className="w-full"
+                            onClick={() => handleFavoriteToggle(photoId)}
+                          >
+                            <Heart className={`w-4 h-4 mr-2 ${isFav ? 'fill-white' : ''}`} />
+                            {isFav ? 'Saved to Inspirations' : 'Add to Inspirations'}
+                          </Button>
+                          {favorites.length > 0 && (
+                            <Button asChild variant="ghost" size="sm" className="w-full text-primary">
+                              <Link href="/plan">
+                                <Sparkles className="w-4 h-4 mr-2" />
+                                Plan My Session ({favorites.length})
+                              </Link>
+                            </Button>
+                          )}
+                        </>
+                      )
+                    })()}
                   </div>
 
                   {/* Photo counter */}
