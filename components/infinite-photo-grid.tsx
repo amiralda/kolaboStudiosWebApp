@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { trackGalleryFavoriteAdded } from '@/lib/analytics'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight, X, Calendar, MapPin, Tag, Heart, Sparkles } from 'lucide-react'
@@ -51,8 +52,10 @@ export function InfinitePhotoGrid({ photos, category }: InfinitePhotoGridProps) 
   const handleFavoriteToggle = useCallback((id: string, e?: React.MouseEvent) => {
     e?.stopPropagation()
     const next = toggleStoredFavorite(id)
+    const action = next.length > favorites.length ? 'add' : 'remove'
+    trackGalleryFavoriteAdded(action, next.length)
     setFavorites(next)
-  }, [])
+  }, [favorites])
 
   const nextImage = () => {
     if (selectedImage !== null) {

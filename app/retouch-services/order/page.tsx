@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox'
 import { retouchServices } from '@/lib/retouch-data'
 import { SafeStorage } from '@/lib/storage'
+import { trackRetouchOrderCompleted } from '@/lib/analytics'
 
 const DEFAULT_SERVICE = retouchServices.find((service) => service.price > 0)?.id ?? 'standard-retouch'
 
@@ -65,6 +66,7 @@ function RetouchOrderForm() {
       }
 
       SafeStorage.setOrderData(orderPayload as any)
+      trackRetouchOrderCompleted(formData.serviceId)
       router.push('/retouch-services/checkout')
     } finally {
       setIsSubmitting(false)

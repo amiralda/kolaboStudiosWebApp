@@ -6,6 +6,7 @@ import { loadStripe } from "@stripe/stripe-js"
 import { Button } from "@/components/ui/button"
 import { SERVICES, SERVICE_BY_KEY } from "@/lib/services-data"
 import { Calendar, Clock, MapPin, Mail, ChevronRight, Shield } from "lucide-react"
+import { trackBookingStarted, trackBookingRequestSubmitted } from "@/lib/analytics"
 
 const stripePromise = loadStripe(
   (process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY as string) || ""
@@ -28,6 +29,12 @@ function BookingForm() {
   const [loading, setLoading] = React.useState(false)
   const [error, setError] = React.useState<string>("")
 
+  // Track booking page viewed
+  React.useEffect(() => {
+    trackBookingStarted(defaultService)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // Update selection if URL param changes after mount
   React.useEffect(() => {
     const key = searchParams.get("service") ?? ""
@@ -45,6 +52,7 @@ function BookingForm() {
       return
     }
 
+    trackBookingRequestSubmitted(serviceKey)
     setLoading(true)
     try {
       const res = await fetch("/api/checkout", {

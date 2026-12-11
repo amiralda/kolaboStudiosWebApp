@@ -25,7 +25,16 @@ import {
   Check,
   Camera,
   Star,
+  MessageCircle,
 } from "lucide-react"
+import {
+  trackSessionPlanStarted,
+  trackSessionPlanCompleted,
+  trackSessionPlanSaved,
+  trackSessionPlanShared,
+  trackSessionTypeSelected,
+  trackStyleSelected,
+} from "@/lib/analytics"
 
 // ---------------------------------------------------------------------------
 // Types
@@ -326,8 +335,16 @@ function SummaryStep({
     try {
       await navigator.clipboard.writeText(url)
       setCopied(true)
+      trackSessionPlanShared('clipboard')
       setTimeout(() => setCopied(false), 2000)
     } catch {}
+  }
+
+  function handleWhatsApp() {
+    const url = buildShareUrl(plan)
+    const text = encodeURIComponent(`Check out my Kolabo Studios session concept: ${url}`)
+    window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer')
+    trackSessionPlanShared('whatsapp')
   }
 
   function handlePrint() {
@@ -337,6 +354,7 @@ function SummaryStep({
   function handleSaveNotes() {
     savePlan({ ...plan, creativeNotes: notes })
     setNotesSaved(true)
+    trackSessionPlanSaved()
     setTimeout(() => setNotesSaved(false), 2000)
   }
 
@@ -501,6 +519,10 @@ function SummaryStep({
           <Share2 className="w-4 h-4 mr-2" />
           {copied ? "Link copied!" : "Share concept"}
         </Button>
+        <Button variant="ghost" size="sm" onClick={handleWhatsApp} className="flex-1">
+          <MessageCircle className="w-4 h-4 mr-2" />
+          WhatsApp
+        </Button>
         <Button variant="ghost" size="sm" onClick={handlePrint} className="flex-1">
           <Download className="w-4 h-4 mr-2" />
           Save as PDF
@@ -520,6 +542,8 @@ interface SessionPlannerProps {
 
 export function SessionPlanner({ initialParams }: SessionPlannerProps) {
   const [currentStep, setCurrentStep] = React.useState<Step>("category")
+  const hasTrackedStart = React.useRef(false)
+
   const [plan, setPlan] = React.useState<SessionPlan>(() => {
     const saved = typeof window !== "undefined" ? loadPlan() : null
     const fromParams = initialParams ? parsePlanFromParams(initialParams) : {}
@@ -532,10 +556,26 @@ export function SessionPlanner({ initialParams }: SessionPlannerProps) {
     }
   })
 
+  React.useEffect(() => {
+    if (!hasTrackedStart.current) {
+      hasTrackedStart.current = true
+      trackSessionPlanStarted()
+    }
+  }, [])
+
+  React.useEffect(() => {
+    if (currentStep === "summary") {
+      trackSessionPlanCompleted(plan.category, plan.style, plan.favoritePhotoIds.length)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentStep])
+
   function update<K extends keyof SessionPlan>(key: K, value: SessionPlan[K]) {
     setPlan((prev) => {
       const next = { ...prev, [key]: value }
       savePlan(next)
+      if (key === "category" && value) trackSessionTypeSelected(String(value))
+      if (key === "style" && value) trackStyleSelected(String(value))
       return next
     })
   }

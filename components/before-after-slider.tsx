@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback } from 'react'
 import Image from 'next/image'
+import { trackRetouchComparisonUsed } from '@/lib/analytics'
 
 interface BeforeAfterSliderProps {
   beforeImage: string
@@ -12,7 +13,15 @@ interface BeforeAfterSliderProps {
 export function BeforeAfterSlider({ beforeImage, afterImage, alt }: BeforeAfterSliderProps) {
   const [sliderPosition, setSliderPosition] = useState(50)
   const isDragging = useRef(false)
+  const hasTracked = useRef(false)
   const containerRef = useRef<HTMLDivElement>(null)
+
+  const trackOnce = useCallback(() => {
+    if (!hasTracked.current) {
+      hasTracked.current = true
+      trackRetouchComparisonUsed()
+    }
+  }, [])
 
   const updatePosition = useCallback((clientX: number) => {
     if (!containerRef.current) return
@@ -23,8 +32,9 @@ export function BeforeAfterSlider({ beforeImage, afterImage, alt }: BeforeAfterS
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     isDragging.current = true
+    trackOnce()
     updatePosition(e.clientX)
-  }, [updatePosition])
+  }, [updatePosition, trackOnce])
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
     if (!isDragging.current) return
@@ -37,8 +47,9 @@ export function BeforeAfterSlider({ beforeImage, afterImage, alt }: BeforeAfterS
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     isDragging.current = true
+    trackOnce()
     updatePosition(e.touches[0].clientX)
-  }, [updatePosition])
+  }, [updatePosition, trackOnce])
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
     if (!isDragging.current) return
