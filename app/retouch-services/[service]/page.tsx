@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { retouchServices } from '@/lib/retouch-data'
-import { Check, Clock, ArrowLeft, Star } from 'lucide-react'
+import { BeforeAfterSlider } from '@/components/before-after-slider'
+import { retouchServices, retouchPortfolio } from '@/lib/retouch-data'
+import { Check, Clock, ArrowLeft, Star, FileImage, RefreshCw, Download } from 'lucide-react'
 
 export async function generateStaticParams() {
   return retouchServices.map((service) => ({
@@ -15,6 +15,7 @@ export async function generateStaticParams() {
 
 export default function ServiceDetailPage({ params }: { params: { service: string } }) {
   const service = retouchServices.find(s => s.id === params.service)
+  const portfolioItems = retouchPortfolio.filter(p => p.category.toLowerCase() === service?.category)
 
   if (!service) {
     notFound()
@@ -90,39 +91,76 @@ export default function ServiceDetailPage({ params }: { params: { service: strin
               </CardContent>
             </Card>
 
-            {/* Sample Work */}
+            {/* Interactive Before/After */}
             <Card>
               <CardHeader>
-                <CardTitle className="font-sora">Sample Work</CardTitle>
+                <CardTitle className="font-sora">Before & After</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="relative aspect-[4/3] rounded-lg overflow-hidden">
-                    <Image
-                      src="/placeholder.svg?height=300&width=400"
-                      alt="Before retouching sample"
-                      fill
-                      className="object-cover"
-                    />
-                    <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-sm">
-                      Before
-                    </div>
+                {portfolioItems.length > 0 ? (
+                  <div className="space-y-6">
+                    {portfolioItems.slice(0, 2).map((item) => (
+                      <div key={item.id}>
+                        <BeforeAfterSlider
+                          beforeImage={item.beforeImage}
+                          afterImage={item.afterImage}
+                          alt={item.title}
+                        />
+                        <p className="text-sm text-muted-foreground mt-2">{item.description}</p>
+                      </div>
+                    ))}
                   </div>
-                  <div className="relative aspect-[4/3] rounded-lg overflow-hidden">
-                    <Image
-                      src="/placeholder.svg?height=300&width=400"
-                      alt="After retouching sample"
-                      fill
-                      className="object-cover"
-                    />
-                    <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-sm">
-                      After
+                ) : (
+                  retouchPortfolio.slice(0, 1).map((item) => (
+                    <div key={item.id}>
+                      <BeforeAfterSlider
+                        beforeImage={item.beforeImage}
+                        afterImage={item.afterImage}
+                        alt={item.title}
+                      />
+                      <p className="text-sm text-muted-foreground mt-2">
+                        Drag the slider to compare. Sample showing typical {service.name.toLowerCase()} results.
+                      </p>
                     </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Delivery & Policies */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-sora">Delivery & Policies</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex gap-3">
+                  <Clock className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-medium">Turnaround</p>
+                    <p className="text-sm text-muted-foreground">{service.turnaroundTime} standard · 24 hours with rush delivery (+50%)</p>
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground mt-4">
-                  Sample {service.name.toLowerCase()} showing typical results you can expect.
-                </p>
+                <div className="flex gap-3">
+                  <RefreshCw className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-medium">Revisions</p>
+                    <p className="text-sm text-muted-foreground">2 rounds included · submit within 7 days of delivery</p>
+                  </div>
+                </div>
+                <div className="flex gap-3">
+                  <FileImage className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-medium">Files accepted</p>
+                    <p className="text-sm text-muted-foreground">RAW (CR2, NEF, ARW, DNG) and JPEG · minimum 2 MP</p>
+                  </div>
+                </div>
+                <div className="flex gap-3">
+                  <Download className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-medium">Delivery formats</p>
+                    <p className="text-sm text-muted-foreground">JPEG, TIFF, or PSD · secure download link valid 30 days</p>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </div>

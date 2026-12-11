@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import Image from 'next/image'
 
 interface BeforeAfterSliderProps {
@@ -11,51 +11,82 @@ interface BeforeAfterSliderProps {
 
 export function BeforeAfterSlider({ beforeImage, afterImage, alt }: BeforeAfterSliderProps) {
   const [sliderPosition, setSliderPosition] = useState(50)
-  const [isDragging, setIsDragging] = useState(false)
+  const isDragging = useRef(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
-  const handleMouseDown = () => {
-    setIsDragging(true)
-  }
-
-  const handleMouseUp = () => {
-    setIsDragging(false)
-  }
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging || !containerRef.current) return
-
+  const updatePosition = useCallback((clientX: number) => {
+    if (!containerRef.current) return
     const rect = containerRef.current.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const percentage = (x / rect.width) * 100
-    setSliderPosition(Math.max(0, Math.min(100, percentage)))
-  }
+    const x = clientX - rect.left
+    setSliderPosition(Math.max(0, Math.min(100, (x / rect.width) * 100)))
+  }, [])
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (!isDragging || !containerRef.current) return
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    isDragging.current = true
+    updatePosition(e.clientX)
+  }, [updatePosition])
 
-    const rect = containerRef.current.getBoundingClientRect()
-    const x = e.touches[0].clientX - rect.left
-    const percentage = (x / rect.width) * 100
-    setSliderPosition(Math.max(0, Math.min(100, percentage)))
-  }
+  const handleMouseMove = useCallback((e: React.MouseEvent) => {
+    if (!isDragging.current) return
+    updatePosition(e.clientX)
+  }, [updatePosition])
+
+  const handleMouseUp = useCallback(() => {
+    isDragging.current = false
+  }, [])
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    isDragging.current = true
+    updatePosition(e.touches[0].clientX)
+  }, [updatePosition])
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (!isDragging.current) return
+    e.preventDefault()
+    updatePosition(e.touches[0].clientX)
+  }, [updatePosition])
+
+  const handleTouchEnd = useCallback(() => {
+    isDragging.current = false
+  }, [])
+
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? 10 : 2
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      setSliderPosition((p) => Math.max(0, p - step))
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      setSliderPosition((p) => Math.min(100, p + step))
+    }
+  }, [])
 
   return (
     <div
       ref={containerRef}
-      className="relative aspect-[4/3] overflow-hidden rounded-lg cursor-col-resize select-none"
+      className="relative aspect-[4/3] overflow-hidden rounded-lg cursor-col-resize select-none touch-none"
+      onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
+      onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
-      onTouchEnd={handleMouseUp}
+      onTouchEnd={handleTouchEnd}
+      role="slider"
+      aria-label={`Before and after comparison: ${alt}`}
+      aria-valuenow={Math.round(sliderPosition)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
     >
       {/* After Image (Background) */}
       <Image
         src={afterImage || "/placeholder.svg"}
-        alt={`${alt} - After`}
+        alt={`${alt} — after retouching`}
         fill
         className="object-cover"
+        draggable={false}
       />
 
       {/* Before Image (Clipped) */}
@@ -65,33 +96,31 @@ export function BeforeAfterSlider({ beforeImage, afterImage, alt }: BeforeAfterS
       >
         <Image
           src={beforeImage || "/placeholder.svg"}
-          alt={`${alt} - Before`}
+          alt={`${alt} — before retouching`}
           fill
           className="object-cover"
+          draggable={false}
         />
       </div>
 
       {/* Slider Line */}
       <div
-        className="absolute top-0 bottom-0 w-0.5 bg-white shadow-lg z-10"
+        className="absolute top-0 bottom-0 w-0.5 bg-white shadow-lg z-10 pointer-events-none"
         style={{ left: `${sliderPosition}%` }}
       >
-        {/* Slider Handle */}
-        <div
-          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 bg-white rounded-full shadow-lg flex items-center justify-center cursor-col-resize"
-          onMouseDown={handleMouseDown}
-          onTouchStart={handleMouseDown}
-        >
-          <div className="w-1 h-4 bg-gray-400 rounded-full mx-0.5"></div>
-          <div className="w-1 h-4 bg-gray-400 rounded-full mx-0.5"></div>
+        {/* Handle */}
+        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 bg-white rounded-full shadow-xl flex items-center justify-center pointer-events-none">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M5 4L2 8L5 12M11 4L14 8L11 12" stroke="#6B7280" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
         </div>
       </div>
 
       {/* Labels */}
-      <div className="absolute top-4 left-4 bg-black/70 text-white px-2 py-1 rounded text-sm">
+      <div className="absolute bottom-3 left-3 bg-black/70 text-white px-2.5 py-1 rounded text-xs font-medium pointer-events-none">
         Before
       </div>
-      <div className="absolute top-4 right-4 bg-black/70 text-white px-2 py-1 rounded text-sm">
+      <div className="absolute bottom-3 right-3 bg-black/70 text-white px-2.5 py-1 rounded text-xs font-medium pointer-events-none">
         After
       </div>
     </div>
