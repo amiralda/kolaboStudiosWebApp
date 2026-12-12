@@ -42,10 +42,18 @@ export default function ChatWidget() {
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Set greeting when language changes or widget first opens
+  // Reset chat when closed or language changes
   useEffect(() => {
     setMessages([{ role: 'assistant', content: GREETINGS[lang] }])
+    setInput('')
   }, [lang])
+
+  useEffect(() => {
+    if (!open) {
+      setMessages([{ role: 'assistant', content: GREETINGS[lang] }])
+      setInput('')
+    }
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (open && !minimized) {
