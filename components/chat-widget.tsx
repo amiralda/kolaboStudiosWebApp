@@ -10,7 +10,7 @@ interface Message {
   content: string
 }
 
-const PHONE = process.env.NEXT_PUBLIC_PHONE_E164 || '+18565955203'
+const PHONE = process.env.NEXT_PUBLIC_PHONE_E164 || '+18563902347'
 const WA_DIGITS = (process.env.NEXT_PUBLIC_WHATSAPP_E164 ?? PHONE).replace(/\D/g, '')
 
 const GREETINGS: Record<Lang, string> = {
