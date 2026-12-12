@@ -13,11 +13,22 @@ interface Message {
 const PHONE = process.env.NEXT_PUBLIC_PHONE_E164 || '+18563902347'
 const WA_DIGITS = (process.env.NEXT_PUBLIC_WHATSAPP_E164 ?? PHONE).replace(/\D/g, '')
 
+// 🎄 Flip to false after Dec 25
+const XMAS = true
+
 const GREETINGS: Record<Lang, string> = {
-  en: "Hi! I'm Sarah, your Kolabo Studios assistant. How can I help you today?",
-  fr: "Bonjour ! Je suis Sarah, l'assistante de Kolabo Studios. Comment puis-je vous aider ?",
-  es: "¡Hola! Soy Sarah, la asistente de Kolabo Studios. ¿En qué puedo ayudarte?",
-  ht: "Bonjou ! Mwen se Sarah, asistan Kolabo Studios. Kijan mwen ka ede ou jodi a ?",
+  en: XMAS
+    ? "🎄 Hi! I'm Sarah with Kolabo Studios. Happy holidays! We still have a few Christmas Mini spots left — $225 paid in full, through Dec 22. How can I help you?"
+    : "Hi! I'm Sarah, your Kolabo Studios assistant. How can I help you today?",
+  fr: XMAS
+    ? "🎄 Bonjour ! Je suis Sarah de Kolabo Studios. Joyeuses fêtes ! Il reste quelques créneaux pour les Mini de Noël — $225 payé en totalité, jusqu'au 22 déc. Comment puis-je vous aider ?"
+    : "Bonjour ! Je suis Sarah, l'assistante de Kolabo Studios. Comment puis-je vous aider ?",
+  es: XMAS
+    ? "🎄 ¡Hola! Soy Sarah de Kolabo Studios. ¡Felices fiestas! Todavía quedan algunos lugares para las Mini de Navidad — $225 pagado en su totalidad, hasta el 22 de dic. ¿En qué puedo ayudarte?"
+    : "¡Hola! Soy Sarah, la asistente de Kolabo Studios. ¿En qué puedo ayudarte?",
+  ht: XMAS
+    ? "🎄 Bonjou ! Mwen se Sarah nan Kolabo Studios. Bònn fèt! Gen kèk plas ki rete pou Christmas Mini — $225 peye nèt, jiska 22 Desanm. Kijan mwen ka ede ou?"
+    : "Bonjou ! Mwen se Sarah, asistan Kolabo Studios. Kijan mwen ka ede ou jodi a ?",
 }
 
 const PLACEHOLDERS: Record<Lang, string> = {
@@ -92,7 +103,6 @@ export default function ChatWidget() {
     <>
       {/* Launcher button */}
       <div className="fixed right-4 bottom-4 md:right-6 md:bottom-6 z-[9999] flex flex-col items-end gap-2">
-        {/* Unread dot when closed */}
         {!open && (
           <button
             aria-label="Open chat"
@@ -101,6 +111,10 @@ export default function ChatWidget() {
           >
             <img src="/sarah-avatar.png" alt="Chat with Sarah" className="w-full h-full object-cover object-top" />
             <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-green-400 rounded-full border-2 border-white" />
+            {/* 🎄 Santa hat */}
+            {XMAS && (
+              <span className="absolute -top-2 left-1/2 -translate-x-1/2 pointer-events-none select-none" style={{fontSize:'28px',lineHeight:1}}>🎅</span>
+            )}
           </button>
         )}
       </div>
@@ -113,14 +127,23 @@ export default function ChatWidget() {
           }`}
         >
           {/* Header */}
-          <div className="flex items-center gap-3 px-4 py-3 bg-primary text-white rounded-t-2xl shrink-0">
+          <div
+            className="relative flex items-center gap-3 px-4 py-3 text-white rounded-t-2xl shrink-0"
+            style={XMAS ? { background: 'linear-gradient(135deg, #1a5c2a 0%, #8b0000 100%)' } : {}}
+          >
+            {XMAS && (
+              <span className="absolute inset-x-0 top-0 flex justify-around px-2 pointer-events-none select-none text-[10px] opacity-40">
+                {['❄','❄','❄','❄','❄','❄','❄','❄','❄','❄'].map((s,i)=><span key={i}>{s}</span>)}
+              </span>
+            )}
             <div className="relative">
               <img src="/sarah-avatar.png" alt="Sarah" className="w-8 h-8 rounded-full object-cover object-top" />
-              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 rounded-full border-2 border-primary" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 rounded-full border-2 border-white" />
+              {XMAS && <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-base pointer-events-none select-none leading-none">🎅</span>}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm leading-tight">Sarah — Kolabo Studios</p>
-              <p className="text-xs text-white/70">Typically replies instantly</p>
+              <p className="font-semibold text-sm leading-tight">{XMAS ? '🎄 Sarah — Kolabo Studios' : 'Sarah — Kolabo Studios'}</p>
+              <p className="text-xs text-white/70">{XMAS ? 'Happy Holidays! 🎁 Typically replies instantly' : 'Typically replies instantly'}</p>
             </div>
             <div className="flex items-center gap-1">
               {/* Language picker */}
