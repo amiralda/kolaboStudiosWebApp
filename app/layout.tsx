@@ -9,6 +9,7 @@ import { Navigation } from '@/components/navigation'
 import { Footer } from '@/components/footer'
 import { ErrorBoundary } from '@/components/error-boundary'
 import ChatWidget from '@/components/chat-widget'
+import { ChristmasBanner } from '@/components/christmas-banner'
 import { Analytics } from '@vercel/analytics/react'
 
 
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${sora.variable}`}>
       <body className="font-inter">
         <ErrorBoundary>
+          <ChristmasBanner />
           <Navigation />
           <main>{children}</main>
 
