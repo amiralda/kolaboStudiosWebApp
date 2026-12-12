@@ -1,0 +1,90 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+
+// 🎄 Flip XMAS to false after Dec 25
+const XMAS = true
+
+export function ChristmasBanner() {
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    if (!XMAS) return
+    try {
+      const dismissed = localStorage.getItem('xmas-banner-dismissed')
+      if (!dismissed) setVisible(true)
+    } catch {
+      setVisible(true)
+    }
+  }, [])
+
+  if (!XMAS || !visible) return null
+
+  function dismiss() {
+    setVisible(false)
+    try { localStorage.setItem('xmas-banner-dismissed', '1') } catch {}
+  }
+
+  return (
+    <div
+      className="relative overflow-hidden text-white"
+      style={{ background: 'linear-gradient(135deg, #1a5c2a 0%, #0d3d1a 40%, #8b0000 100%)' }}
+    >
+      {/* Snowflakes */}
+      <Snowflakes />
+
+      <div className="relative z-10 flex items-center justify-center gap-3 flex-wrap px-10 py-2.5 text-center min-h-[44px]">
+        <span className="text-lg select-none">🎄</span>
+        <p className="text-[13px] font-medium leading-snug">
+          <span className="font-bold" style={{ color: '#c9a84c' }}>Christmas Mini Sessions — $225</span>
+          <span className="opacity-80"> &nbsp;·&nbsp; Paid in full &nbsp;·&nbsp; Through Dec 22 &nbsp;·&nbsp; Studio or your location</span>
+        </p>
+        <a
+          href="/booking?service=holiday-minis"
+          className="shrink-0 text-[11.5px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full transition-opacity hover:opacity-80"
+          style={{ background: '#c9a84c', color: '#1a1a1a' }}
+        >
+          Book Now
+        </a>
+      </div>
+
+      <button
+        onClick={dismiss}
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white text-xl leading-none p-1 z-20"
+        aria-label="Dismiss banner"
+      >
+        ×
+      </button>
+    </div>
+  )
+}
+
+function Snowflakes() {
+  const flakes = Array.from({ length: 16 }, (_, i) => ({
+    left: `${(i * 6.5) % 100}%`,
+    delay: `${(i * 0.4) % 3}s`,
+    duration: `${1.8 + (i % 3) * 0.7}s`,
+    size: `${10 + (i % 4) * 3}px`,
+    char: ['❄', '✦', '·', '*'][i % 4],
+  }))
+
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      {flakes.map((f, i) => (
+        <span
+          key={i}
+          className="absolute top-0 opacity-40 animate-bounce select-none"
+          style={{
+            left: f.left,
+            fontSize: f.size,
+            animationDuration: f.duration,
+            animationDelay: f.delay,
+            color: 'white',
+          }}
+        >
+          {f.char}
+        </span>
+      ))}
+    </div>
+  )
+}
