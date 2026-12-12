@@ -1,9 +1,10 @@
 // app/booking/page.tsx
 "use client";
 
-import React from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { trackBookingStarted, trackBookingRequestSubmitted } from "@/lib/analytics";
 
 type ServiceKey = "wedding4" | "wedding8" | "engagement4" | "engagement5" | "maternity2" | "portrait2" | "family3" | "birthday4" | "newborn2" | "graduation2" | "headshots1" | "event4" | "couples2" | "baptism2" | "boudoir2" | "corporate2" | "realestate2" | "pet1" | "sports2" | "fashion3";
 
@@ -30,9 +31,29 @@ const SERVICES: Record<ServiceKey, { label: string; hours: number; priceUsd: num
   fashion3:     { label: "Fashion (3h)",      hours: 3, priceUsd: 550  },
 };
 
-export default function BookingPage() {
+// Map ET-001 hyphenated keys (used by gallery/plan CTAs) to form keys
+const SERVICE_KEY_MAP: Record<string, ServiceKey> = {
+  "wedding-4h":    "wedding4",
+  "wedding-8h":    "wedding8",
+  "engagement-4h": "engagement4",
+  "engagement-5h": "engagement5",
+  "maternity-2h":  "maternity2",
+};
+
+function resolveServiceKey(param: string): ServiceKey {
+  if (param in SERVICES) return param as ServiceKey;
+  if (param in SERVICE_KEY_MAP) return SERVICE_KEY_MAP[param];
+  return "wedding4";
+}
+
+function BookingForm() {
   const router = useRouter();
-  const [service, setService] = React.useState<ServiceKey>("wedding4");
+  const searchParams = useSearchParams();
+
+  const paramService = searchParams.get("service") ?? "";
+  const defaultService = resolveServiceKey(paramService);
+
+  const [service, setService] = React.useState<ServiceKey>(defaultService);
   const [name, setName] = React.useState<string>("");
   const [clientEmail, setClientEmail] = React.useState<string>("");
   const [phone, setPhone] = React.useState<string>("");
@@ -50,19 +71,26 @@ export default function BookingPage() {
   const selected = SERVICES[service];
   const deposit = Math.round(selected.priceUsd * 0.6);
 
+  React.useEffect(() => {
+    trackBookingStarted(service);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Update selection if URL param changes after mount
+  React.useEffect(() => {
+    const key = searchParams.get("service") ?? "";
+    if (key) setService(resolveServiceKey(key));
+  }, [searchParams]);
+
   // No double-booking: a date is unavailable once a booking for it is
-  // CONFIRMED (deposit paid or Dany marked it confirmed). A native date
-  // input cannot grey out individual dates, so a booked date is rejected
-  // the moment it is picked — and again on the server before saving.
+  // CONFIRMED (deposit paid or Dany marked it confirmed).
   React.useEffect(() => {
     fetch("/api/booked-dates")
       .then((res) => (res.ok ? res.json() : { dates: [] }))
       .then((data) => {
         if (Array.isArray(data?.dates)) setBookedDates(data.dates);
       })
-      .catch(() => {
-        // Unavailable list unknown — the server still checks before saving.
-      });
+      .catch(() => {});
   }, []);
 
   function handleDateChange(value: string) {
@@ -89,22 +117,13 @@ export default function BookingPage() {
       setStatus({ type: "error", message: "That date is already booked. Please choose another date." });
       return;
     }
+    trackBookingRequestSubmitted(service);
     setLoading(true);
     try {
       const res = await fetch("/api/booking-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          serviceKey: service,
-          name,
-          email: clientEmail,
-          phone,
-          date,
-          time,
-          location,
-          details,
-          company,
-        }),
+        body: JSON.stringify({ serviceKey: service, name, email: clientEmail, phone, date, time, location, details, company }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Could not send your booking request.");
@@ -132,15 +151,9 @@ export default function BookingPage() {
       <form onSubmit={handleSubmit}>
         <label className="block mb-3">
           <span className="block text-sm mb-1">Service</span>
-          <select
-            className="w-full border rounded-md px-3 py-2"
-            value={service}
-            onChange={(e) => setService(e.target.value as ServiceKey)}
-          >
+          <select className="w-full border rounded-md px-3 py-2" value={service} onChange={(e) => setService(e.target.value as ServiceKey)}>
             {Object.entries(SERVICES).map(([key, s]) => (
-              <option key={key} value={key}>
-                {s.label} — ${s.priceUsd}
-              </option>
+              <option key={key} value={key}>{s.label} — ${s.priceUsd}</option>
             ))}
           </select>
         </label>
@@ -153,15 +166,10 @@ export default function BookingPage() {
             {bookedDates.length > 0 && (
               <span className="block text-xs text-zinc-500 mt-1">
                 Already booked:{" "}
-                {bookedDates
-                  .map((d) => {
-                    try {
-                      return new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-                    } catch {
-                      return d;
-                    }
-                  })
-                  .join(", ")}
+                {bookedDates.map((d) => {
+                  try { return new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
+                  catch { return d; }
+                }).join(", ")}
               </span>
             )}
           </label>
@@ -173,77 +181,33 @@ export default function BookingPage() {
 
         <label className="block mb-3">
           <span className="block text-sm mb-1">Location</span>
-          <input
-            type="text"
-            required
-            className="w-full border rounded-md px-3 py-2"
-            placeholder="City, venue, or address"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-          />
+          <input type="text" required className="w-full border rounded-md px-3 py-2" placeholder="City, venue, or address" value={location} onChange={(e) => setLocation(e.target.value)} />
         </label>
 
         <label className="block mb-3">
           <span className="block text-sm mb-1">Your name</span>
-          <input
-            type="text"
-            required
-            className="w-full border rounded-md px-3 py-2"
-            placeholder="Full name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
+          <input type="text" required className="w-full border rounded-md px-3 py-2" placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} />
         </label>
 
         <div className="grid grid-cols-2 gap-3 mb-3">
           <label>
             <span className="block text-sm mb-1">Your email</span>
-            <input
-              type="email"
-              required
-              className="w-full border rounded-md px-3 py-2"
-              placeholder="you@email.com"
-              value={clientEmail}
-              onChange={(e) => setClientEmail(e.target.value)}
-            />
+            <input type="email" required className="w-full border rounded-md px-3 py-2" placeholder="you@email.com" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} />
           </label>
           <label>
             <span className="block text-sm mb-1">Your phone</span>
-            <input
-              type="tel"
-              required
-              className="w-full border rounded-md px-3 py-2"
-              placeholder="(555) 123-4567"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
+            <input type="tel" required className="w-full border rounded-md px-3 py-2" placeholder="(555) 123-4567" value={phone} onChange={(e) => setPhone(e.target.value)} />
           </label>
         </div>
 
         <label className="block mb-6">
           <span className="block text-sm mb-1">Tell us about your shoot</span>
-          <textarea
-            required
-            rows={4}
-            className="w-full border rounded-md px-3 py-2"
-            placeholder="What do you need? Occasion, number of people, style, must-have shots…"
-            value={details}
-            onChange={(e) => setDetails(e.target.value)}
-          />
+          <textarea required rows={4} className="w-full border rounded-md px-3 py-2" placeholder="What do you need? Occasion, number of people, style, must-have shots…" value={details} onChange={(e) => setDetails(e.target.value)} />
         </label>
 
         {/* Honeypot: hidden from humans, catches spam bots. */}
         <div aria-hidden="true" style={{ position: "absolute", left: "-9999px" }}>
-          <label>
-            Company
-            <input
-              type="text"
-              tabIndex={-1}
-              autoComplete="off"
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
-            />
-          </label>
+          <label>Company<input type="text" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} /></label>
         </div>
 
         <div className="text-sm text-zinc-600 mb-4">
@@ -262,5 +226,13 @@ export default function BookingPage() {
         </Button>
       </form>
     </main>
+  );
+}
+
+export default function BookingPage() {
+  return (
+    <Suspense fallback={<div className="max-w-xl mx-auto px-4 py-12 text-zinc-500">Loading…</div>}>
+      <BookingForm />
+    </Suspense>
   );
 }

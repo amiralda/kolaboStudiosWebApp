@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, Suspense } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,14 +10,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox'
 import { retouchServices } from '@/lib/retouch-data'
 import { SafeStorage } from '@/lib/storage'
+import { trackRetouchOrderCompleted } from '@/lib/analytics'
 
 const DEFAULT_SERVICE = retouchServices.find((service) => service.price > 0)?.id ?? 'standard-retouch'
 
-export default function RetouchOrderPage() {
+function RetouchOrderForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+
+  // Honour ?service= URL param so "Order Now" on a service detail page pre-selects correctly
+  const paramService = searchParams.get('service') ?? ''
+  const resolvedDefault = retouchServices.find((s) => s.id === paramService)?.id ?? DEFAULT_SERVICE
+
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formData, setFormData] = useState({
-    serviceId: DEFAULT_SERVICE,
+    serviceId: resolvedDefault,
     quantity: 5,
     rushDelivery: false,
     fileFormat: 'jpg',
@@ -59,6 +66,7 @@ export default function RetouchOrderPage() {
       }
 
       SafeStorage.setOrderData(orderPayload as any)
+      trackRetouchOrderCompleted(formData.serviceId)
       router.push('/retouch-services/checkout')
     } finally {
       setIsSubmitting(false)
@@ -72,7 +80,7 @@ export default function RetouchOrderPage() {
           <p className="text-sm uppercase tracking-[0.3em] text-primary mb-2">Start your order</p>
           <h1 className="text-4xl md:text-5xl font-bold font-sora mb-4">Retouching Intake Form</h1>
           <p className="text-muted-foreground">
-            Tell us what you need and we’ll prep your payment link. You can upload source files after checkout.
+            Tell us what you need and we'll prep your payment link. You can upload source files after checkout.
           </p>
         </div>
 
@@ -217,8 +225,8 @@ export default function RetouchOrderPage() {
                 </div>
                 {formData.rushDelivery && (
                   <div className="flex justify-between">
-                    <span>Rush delivery</span>
-                    <span>${rushFee.toFixed(2)}</span>
+                    <span>Rush delivery (50%)</span>
+                    <span>+${rushFee.toFixed(2)}</span>
                   </div>
                 )}
               </div>
@@ -228,14 +236,28 @@ export default function RetouchOrderPage() {
                 <span>${total.toFixed(2)}</span>
               </div>
 
-              <p className="text-xs text-muted-foreground">
-                After payment you’ll receive an upload link for RAW/JPEG files plus a shared workspace for revisions.
-                Taxes are calculated by Stripe when applicable.
-              </p>
+              <div className="space-y-1.5 text-xs text-muted-foreground pt-2 border-t">
+                <p>✓ 2 revisions included</p>
+                <p>✓ Delivery: {selectedService.turnaroundTime}{formData.rushDelivery ? ' → 24 hrs (rush)' : ''}</p>
+                <p>✓ Upload link sent by email after payment</p>
+                <p>✓ Files accepted: RAW, JPEG</p>
+              </div>
             </CardContent>
           </Card>
         </form>
       </div>
     </div>
+  )
+}
+
+export default function RetouchOrderPage() {
+  return (
+    <Suspense fallback={
+      <div className="pt-16 min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+      </div>
+    }>
+      <RetouchOrderForm />
+    </Suspense>
   )
 }

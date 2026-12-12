@@ -24,12 +24,17 @@ export function Hero() {
           Perfectly Captured.
         </h1>
         <p className="text-xl md:text-2xl mb-8 max-w-2xl mx-auto">
-          Professional photography that blends artistry with storytelling, 
+          Professional photography that blends artistry with storytelling,
           creating timeless memories for your most precious moments.
         </p>
-        <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-lg px-8 py-3">
-          <Link href="/contact">Book Now</Link>
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-lg px-8 py-3">
+            <Link href="/plan">Plan My Session</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="border-white text-white hover:bg-white/20 text-lg px-8 py-3">
+            <Link href="/galleries">View Galleries</Link>
+          </Button>
+        </div>
       </div>
     </section>
   )
