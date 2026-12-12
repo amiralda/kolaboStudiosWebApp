@@ -8,7 +8,7 @@ import './globals.css'
 import { Navigation } from '@/components/navigation'
 import { Footer } from '@/components/footer'
 import { ErrorBoundary } from '@/components/error-boundary'
-import ContactFAB from '@/components/contact-fab'
+import ChatWidget from '@/components/chat-widget'
 import { Analytics } from '@vercel/analytics/react'
 
 
@@ -45,8 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Navigation />
           <main>{children}</main>
 
-          {/* Mount ONE global Contact FAB here */}
-          <ContactFAB />
+          <ChatWidget />
 
           <Footer />
           <Analytics />
