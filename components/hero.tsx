@@ -31,7 +31,7 @@ export function Hero() {
           <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-lg px-8 py-3">
             <Link href="/plan">Plan My Session</Link>
           </Button>
-          <Button asChild size="lg" variant="outline" className="border-white text-white hover:bg-white/20 text-lg px-8 py-3">
+          <Button asChild size="lg" variant="outline" className="bg-transparent border-white text-white hover:bg-white/20 hover:text-white text-lg px-8 py-3">
             <Link href="/galleries">View Galleries</Link>
           </Button>
         </div>
