@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
     const trimmed = messages.slice(-20)
 
     const response = await client.messages.create({
-      model: 'claude-3-5-haiku-20241022',
+      model: 'claude-haiku-5-5',
       max_tokens: 400,
       system: SYSTEM_PROMPT,
       messages: trimmed,
