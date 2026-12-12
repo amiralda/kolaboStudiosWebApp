@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
     const trimmed = messages.slice(-20)
 
     const response = await client.messages.create({
-      model: 'claude-haiku-5-5',
+      model: 'claude-3-5-haiku-20241022',
       max_tokens: 400,
       system: SYSTEM_PROMPT,
       messages: trimmed,
@@ -77,8 +77,9 @@ export async function POST(req: NextRequest) {
 
     const text = response.content[0]?.type === 'text' ? response.content[0].text : ''
     return NextResponse.json({ reply: text })
-  } catch (err) {
-    console.error('[chat] error:', err)
-    return NextResponse.json({ error: 'Chat unavailable right now.' }, { status: 500 })
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err)
+    console.error('[chat] error:', msg)
+    return NextResponse.json({ error: 'Chat unavailable right now.', detail: msg }, { status: 500 })
   }
 }
