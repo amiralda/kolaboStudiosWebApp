@@ -14,10 +14,10 @@ const PHONE = process.env.NEXT_PUBLIC_PHONE_E164 || '+18563902347'
 const WA_DIGITS = (process.env.NEXT_PUBLIC_WHATSAPP_E164 ?? PHONE).replace(/\D/g, '')
 
 const GREETINGS: Record<Lang, string> = {
-  en: "Hi! I'm Koko, your Kolabo Studios assistant. How can I help you today?",
-  fr: "Bonjour ! Je suis Koko, l'assistante de Kolabo Studios. Comment puis-je vous aider ?",
-  es: "¡Hola! Soy Koko, la asistente de Kolabo Studios. ¿En qué puedo ayudarte?",
-  ht: "Bonjou ! Mwen se Koko, asistan Kolabo Studios. Kijan mwen ka ede ou jodi a ?",
+  en: "Hi! I'm Sarah, your Kolabo Studios assistant. How can I help you today?",
+  fr: "Bonjour ! Je suis Sarah, l'assistante de Kolabo Studios. Comment puis-je vous aider ?",
+  es: "¡Hola! Soy Sarah, la asistente de Kolabo Studios. ¿En qué puedo ayudarte?",
+  ht: "Bonjou ! Mwen se Sarah, asistan Kolabo Studios. Kijan mwen ka ede ou jodi a ?",
 }
 
 const PLACEHOLDERS: Record<Lang, string> = {
@@ -111,7 +111,7 @@ export default function ChatWidget() {
               <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 rounded-full border-2 border-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm leading-tight">Koko — Kolabo Studios</p>
+              <p className="font-semibold text-sm leading-tight">Sarah — Kolabo Studios</p>
               <p className="text-xs text-white/70">Typically replies instantly</p>
             </div>
             <div className="flex items-center gap-1">
@@ -250,7 +250,7 @@ export default function ChatWidget() {
               onClick={() => setMinimized(false)}
             >
               <div className="w-6 h-6 rounded-full bg-primary grid place-items-center text-white text-xs font-bold shrink-0">K</div>
-              <span className="text-sm font-medium text-gray-700">Koko — Kolabo Studios</span>
+              <span className="text-sm font-medium text-gray-700">Sarah — Kolabo Studios</span>
             </button>
           )}
         </div>
