@@ -43,8 +43,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${sora.variable}`}>
       <body className="font-inter">
         <ErrorBoundary>
-          <ChristmasBanner />
-          <Navigation />
+          <div className="fixed top-0 left-0 right-0 z-50">
+            <ChristmasBanner />
+            <Navigation />
+          </div>
           <main>{children}</main>
 
           <ChatWidget />

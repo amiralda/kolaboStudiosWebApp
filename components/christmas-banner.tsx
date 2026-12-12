@@ -27,7 +27,7 @@ export function ChristmasBanner() {
 
   return (
     <div
-      className="relative overflow-hidden text-white"
+      className="relative overflow-hidden text-white w-full"
       style={{ background: 'linear-gradient(135deg, #1a5c2a 0%, #0d3d1a 40%, #8b0000 100%)' }}
     >
       {/* Snowflakes */}

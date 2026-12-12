@@ -111,10 +111,6 @@ export default function ChatWidget() {
           >
             <img src={XMAS ? "/sarah-avatar.webp" : "/sarah-avatar.png"} alt="Chat with Sarah" className="w-full h-full object-cover object-top" />
             <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-green-400 rounded-full border-2 border-white" />
-            {/* 🎄 Santa hat */}
-            {XMAS && (
-              <span className="absolute -top-2 left-1/2 -translate-x-1/2 pointer-events-none select-none" style={{fontSize:'28px',lineHeight:1}}>🎅</span>
-            )}
           </button>
         )}
       </div>
