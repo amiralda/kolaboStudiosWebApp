@@ -174,53 +174,47 @@ export default function ChatWidget() {
                 <div ref={bottomRef} />
               </div>
 
-              {/* Contact options (expandable) */}
-              {showContactOptions && (
-                <div className="flex justify-around px-4 py-2 border-t bg-white shrink-0">
+              {/* Contact CTA — always visible */}
+              <div className="shrink-0 px-3 py-2.5 border-t bg-gradient-to-r from-gray-50 to-white">
+                <p className="text-[10px] text-gray-400 uppercase tracking-widest mb-2 text-center font-medium">Prefer to talk directly?</p>
+                <div className="flex gap-2">
                   <a
                     href={`tel:${PHONE}`}
-                    className="flex flex-col items-center gap-1 text-xs text-gray-600 hover:text-primary transition"
+                    className="flex-1 flex flex-col items-center gap-1 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 active:scale-95 transition-all shadow-sm shadow-blue-200 group"
                   >
-                    <span className="w-9 h-9 rounded-full bg-blue-500 grid place-items-center">
-                      <Phone className="w-4 h-4 text-white" />
+                    <span className="relative grid place-items-center">
+                      <span className="absolute w-6 h-6 bg-white/30 rounded-full animate-ping group-hover:animate-none" />
+                      <Phone className="w-4 h-4 text-white relative z-10" />
                     </span>
-                    Call
+                    <span className="text-[11px] font-semibold text-white">Call</span>
                   </a>
                   <a
                     href={`sms:${PHONE}?&body=${waIntro}`}
-                    className="flex flex-col items-center gap-1 text-xs text-gray-600 hover:text-primary transition"
+                    className="flex-1 flex flex-col items-center gap-1 py-2 rounded-xl bg-gray-800 hover:bg-gray-900 active:scale-95 transition-all shadow-sm shadow-gray-200 group"
                   >
-                    <span className="w-9 h-9 rounded-full bg-gray-800 grid place-items-center">
-                      <MessageSquareText className="w-4 h-4 text-white" />
+                    <span className="relative grid place-items-center">
+                      <span className="absolute w-6 h-6 bg-white/20 rounded-full animate-ping [animation-delay:333ms] group-hover:animate-none" />
+                      <MessageSquareText className="w-4 h-4 text-white relative z-10" />
                     </span>
-                    Text
+                    <span className="text-[11px] font-semibold text-white">Text</span>
                   </a>
                   <a
                     href={`https://wa.me/${WA_DIGITS}?text=${waIntro}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex flex-col items-center gap-1 text-xs text-gray-600 hover:text-primary transition"
+                    className="flex-1 flex flex-col items-center gap-1 py-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] active:scale-95 transition-all shadow-sm shadow-green-200 group"
                   >
-                    <span className="w-9 h-9 rounded-full bg-[#00C6AE] grid place-items-center">
-                      <MessageCircle className="w-4 h-4 text-white" />
+                    <span className="relative grid place-items-center">
+                      <span className="absolute w-6 h-6 bg-white/30 rounded-full animate-ping [animation-delay:666ms] group-hover:animate-none" />
+                      <MessageCircle className="w-4 h-4 text-white relative z-10" />
                     </span>
-                    WhatsApp
+                    <span className="text-[11px] font-semibold text-white">WhatsApp</span>
                   </a>
                 </div>
-              )}
+              </div>
 
               {/* Input */}
               <div className="flex items-center gap-2 px-3 py-2.5 border-t bg-white rounded-b-2xl shrink-0">
-                <button
-                  onClick={() => setShowContactOptions((v) => !v)}
-                  className={`grid place-items-center w-8 h-8 rounded-full border transition ${
-                    showContactOptions ? 'bg-primary border-primary text-white' : 'border-gray-200 text-gray-400 hover:border-primary hover:text-primary'
-                  }`}
-                  aria-label="Show contact options"
-                  title="Call / Text / WhatsApp"
-                >
-                  <Phone className="w-4 h-4" />
-                </button>
                 <input
                   ref={inputRef}
                   type="text"
