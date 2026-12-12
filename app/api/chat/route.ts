@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { NextRequest, NextResponse } from 'next/server'
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? process.env.ANTROPIC_API_KEY })
 
 const SYSTEM_PROMPT = `You are the virtual assistant for Kolabo Studios, a professional photography studio based in South Jersey. Your name is Sarah.
 
