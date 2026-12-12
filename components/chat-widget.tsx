@@ -89,9 +89,9 @@ export default function ChatWidget() {
           <button
             aria-label="Open chat"
             onClick={() => { setOpen(true); setMinimized(false) }}
-            className="relative grid place-items-center w-14 h-14 rounded-full bg-primary text-white shadow-lg hover:shadow-xl transition-all hover:scale-105"
+            className="relative w-14 h-14 rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-105 overflow-hidden border-2 border-primary"
           >
-            <MessageCircle className="w-6 h-6" />
+            <img src="/sarah-avatar.png" alt="Chat with Sarah" className="w-full h-full object-cover object-top" />
             <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-green-400 rounded-full border-2 border-white" />
           </button>
         )}
@@ -107,7 +107,7 @@ export default function ChatWidget() {
           {/* Header */}
           <div className="flex items-center gap-3 px-4 py-3 bg-primary text-white rounded-t-2xl shrink-0">
             <div className="relative">
-              <div className="w-8 h-8 rounded-full bg-white/20 grid place-items-center text-sm font-bold">K</div>
+              <img src="/sarah-avatar.png" alt="Sarah" className="w-8 h-8 rounded-full object-cover object-top" />
               <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 rounded-full border-2 border-primary" />
             </div>
             <div className="flex-1 min-w-0">
@@ -243,7 +243,7 @@ export default function ChatWidget() {
               className="flex-1 flex items-center px-4 gap-3 text-left"
               onClick={() => setMinimized(false)}
             >
-              <div className="w-6 h-6 rounded-full bg-primary grid place-items-center text-white text-xs font-bold shrink-0">K</div>
+              <img src="/sarah-avatar.png" alt="Sarah" className="w-6 h-6 rounded-full object-cover object-top shrink-0" />
               <span className="text-sm font-medium text-gray-700">Sarah — Kolabo Studios</span>
             </button>
           )}
