@@ -109,7 +109,7 @@ export default function ChatWidget() {
             onClick={() => { setOpen(true); setMinimized(false) }}
             className="relative w-14 h-14 rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-105 overflow-hidden border-2 border-primary"
           >
-            <img src="/sarah-avatar.png" alt="Chat with Sarah" className="w-full h-full object-cover object-top" />
+            <img src={XMAS ? "/sarah-avatar.webp" : "/sarah-avatar.png"} alt="Chat with Sarah" className="w-full h-full object-cover object-top" />
             <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-green-400 rounded-full border-2 border-white" />
             {/* 🎄 Santa hat */}
             {XMAS && (
@@ -137,9 +137,8 @@ export default function ChatWidget() {
               </span>
             )}
             <div className="relative">
-              <img src="/sarah-avatar.png" alt="Sarah" className="w-8 h-8 rounded-full object-cover object-top" />
+              <img src={XMAS ? "/sarah-avatar.webp" : "/sarah-avatar.png"} alt="Sarah" className="w-8 h-8 rounded-full object-cover object-top" />
               <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 rounded-full border-2 border-white" />
-              {XMAS && <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-base pointer-events-none select-none leading-none">🎅</span>}
             </div>
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-sm leading-tight">{XMAS ? '🎄 Sarah — Kolabo Studios' : 'Sarah — Kolabo Studios'}</p>
@@ -274,7 +273,7 @@ export default function ChatWidget() {
               className="flex-1 flex items-center px-4 gap-3 text-left"
               onClick={() => setMinimized(false)}
             >
-              <img src="/sarah-avatar.png" alt="Sarah" className="w-6 h-6 rounded-full object-cover object-top shrink-0" />
+              <img src={XMAS ? "/sarah-avatar.webp" : "/sarah-avatar.png"} alt="Sarah" className="w-6 h-6 rounded-full object-cover object-top shrink-0" />
               <span className="text-sm font-medium text-gray-700">Sarah — Kolabo Studios</span>
             </button>
           )}
