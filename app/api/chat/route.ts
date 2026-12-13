@@ -78,6 +78,8 @@ async function logUnknownQuestion(question: string): Promise<void> {
   }
 }
 
+export const maxDuration = 30
+
 export async function POST(req: NextRequest) {
   try {
     const { messages } = await req.json()
@@ -86,7 +88,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No messages provided' }, { status: 400 })
     }
 
-    const learnedKnowledge = await loadLearnedKnowledge()
+    // Load learned knowledge with a short timeout so it never blocks Sarah
+    const learnedKnowledge = await Promise.race([
+      loadLearnedKnowledge(),
+      new Promise<string>(resolve => setTimeout(() => resolve(''), 2000))
+    ]) as string
 
     const systemPrompt = `${PERSONALITY}
 
