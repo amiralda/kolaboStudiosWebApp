@@ -33,9 +33,9 @@ export const metadata: Metadata = {
     type: 'website',
     url: 'https://kolabostudios.com',
     siteName: 'Kolabo Studios',
-    images: [{ url: '/home/romantic-engagement-couple.jpg', width: 1200, height: 630, alt: 'Kolabo Studios' }],
+    images: [{ url: '/og-share.jpg', width: 1200, height: 630, alt: 'Kolabo Studios' }],
   },
-  twitter: { card: 'summary_large_image', images: ['/home/romantic-engagement-couple.jpg'] },
+  twitter: { card: 'summary_large_image', images: ['/og-share.jpg'] },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
