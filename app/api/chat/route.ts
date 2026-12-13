@@ -1,9 +1,11 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
 import { put, list } from '@vercel/blob'
 import { KOLABO_KNOWLEDGE } from '@/lib/kolabo-knowledge'
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? process.env.ANTROPIC_API_KEY })
+
+export const runtime = 'edge'
 
 const PERSONALITY = `
 You are Sarah, the studio concierge at Kolabo Studios. You are a real person — warm, thoughtful, and genuinely excited about photography and helping people capture their stories.
@@ -78,51 +80,65 @@ async function logUnknownQuestion(question: string): Promise<void> {
   }
 }
 
-export const maxDuration = 30
-
 export async function POST(req: NextRequest) {
   try {
     const { messages } = await req.json()
 
     if (!Array.isArray(messages) || messages.length === 0) {
-      return NextResponse.json({ error: 'No messages provided' }, { status: 400 })
+      return new Response(JSON.stringify({ error: 'No messages provided' }), { status: 400 })
     }
-
-    // Load learned knowledge with a short timeout so it never blocks Sarah
-    const learnedKnowledge = await Promise.race([
-      loadLearnedKnowledge(),
-      new Promise<string>(resolve => setTimeout(() => resolve(''), 2000))
-    ]) as string
-
-    const systemPrompt = `${PERSONALITY}
-
-${KOLABO_KNOWLEDGE}
-
-${learnedKnowledge ? `## Things Sarah Has Learned\n${learnedKnowledge}` : ''}`
 
     const trimmed = messages.slice(-20)
 
-    const response = await client.messages.create({
+    const systemPrompt = `${PERSONALITY}
+
+${KOLABO_KNOWLEDGE}`
+
+    // Stream the response so it starts arriving immediately (avoids 10s timeout)
+    const stream = await client.messages.create({
       model: 'claude-haiku-5-5',
       max_tokens: 500,
       system: systemPrompt,
       messages: trimmed,
+      stream: true,
     })
 
-    const text = response.content[0]?.type === 'text' ? response.content[0].text : ''
+    const encoder = new TextEncoder()
+    let fullText = ''
 
-    // Log unanswered questions for admin review
-    if (detectUnknown(text) && trimmed.length > 0) {
-      const lastUserMsg = [...trimmed].reverse().find(m => m.role === 'user')
-      if (lastUserMsg) {
-        logUnknownQuestion(lastUserMsg.content as string)
-      }
-    }
+    const readable = new ReadableStream({
+      async start(controller) {
+        try {
+          for await (const event of stream) {
+            if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
+              const chunk = event.delta.text
+              fullText += chunk
+              controller.enqueue(encoder.encode(chunk))
+            }
+          }
+          // After streaming done, log unknown questions in background
+          if (detectUnknown(fullText) && trimmed.length > 0) {
+            const lastUserMsg = [...trimmed].reverse().find(m => m.role === 'user')
+            if (lastUserMsg) {
+              logUnknownQuestion(lastUserMsg.content as string).catch(() => {})
+            }
+          }
+        } finally {
+          controller.close()
+        }
+      },
+    })
 
-    return NextResponse.json({ reply: text })
+    return new Response(readable, {
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Transfer-Encoding': 'chunked',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    })
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err)
     console.error('[chat] error:', msg)
-    return NextResponse.json({ error: 'Chat unavailable right now.', detail: msg }, { status: 500 })
+    return new Response(JSON.stringify({ error: 'Chat unavailable right now.' }), { status: 500 })
   }
 }

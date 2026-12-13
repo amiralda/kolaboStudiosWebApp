@@ -88,8 +88,26 @@ export default function ChatWidget() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: next }),
       })
-      const data = await res.json()
-      setMessages([...next, { role: 'assistant', content: data.reply || 'Sorry, something went wrong.' }])
+
+      if (!res.ok || !res.body) {
+        setMessages([...next, { role: 'assistant', content: 'Chat is unavailable right now. Please call or WhatsApp us.' }])
+        return
+      }
+
+      // Stream the response — show text as it arrives
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let reply = ''
+      const streamBase = [...next, { role: 'assistant' as const, content: '' }]
+      setMessages(streamBase)
+      setLoading(false)
+
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        reply += decoder.decode(value, { stream: true })
+        setMessages([...next, { role: 'assistant', content: reply }])
+      }
     } catch {
       setMessages([...next, { role: 'assistant', content: 'Chat is unavailable right now. Please call or WhatsApp us.' }])
     } finally {
