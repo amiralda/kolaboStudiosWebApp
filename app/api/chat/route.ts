@@ -1,11 +1,11 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { NextRequest } from 'next/server'
-import { put, list } from '@vercel/blob'
 import { KOLABO_KNOWLEDGE } from '@/lib/kolabo-knowledge'
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? process.env.ANTROPIC_API_KEY })
+export const maxDuration = 30
 
-export const runtime = 'edge'
+const apiKey = process.env.ANTHROPIC_API_KEY ?? process.env.ANTROPIC_API_KEY
+const client = new Anthropic({ apiKey })
 
 const PERSONALITY = `
 You are Sarah, the studio concierge at Kolabo Studios. You are a real person — warm, thoughtful, and genuinely excited about photography and helping people capture their stories.
@@ -24,7 +24,6 @@ Conversation style:
 - You can gently guide people toward the session planner at kolabostudios.com/plan when it feels natural.
 `
 
-// Phrases that signal Sarah doesn't know something
 const UNKNOWN_SIGNALS = [
   "i'm not sure", "i don't have", "i cannot confirm", "not sure about",
   "contact the studio", "contact us directly", "reach out directly", "reach out to",
@@ -39,49 +38,24 @@ function detectUnknown(reply: string): boolean {
   return UNKNOWN_SIGNALS.some(s => lower.includes(s))
 }
 
-async function loadLearnedKnowledge(): Promise<string> {
-  try {
-    const { blobs } = await list({ prefix: 'sarah-knowledge/' })
-    if (blobs.length === 0) return ''
-    const latest = blobs.sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime())[0]
-    const res = await fetch(latest.url)
-    return await res.text()
-  } catch {
-    return ''
-  }
-}
-
 async function logUnknownQuestion(question: string): Promise<void> {
   try {
-    const timestamp = new Date().toISOString()
-    const existing = await list({ prefix: 'sarah-unknown/' })
-    const questions: { question: string; timestamp: string; answered: boolean }[] = []
-
-    if (existing.blobs.length > 0) {
-      const latest = existing.blobs.sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime())[0]
-      const res = await fetch(latest.url)
-      const data = await res.json()
-      questions.push(...data)
-    }
-
-    const isDuplicate = questions.some(q =>
-      q.question.toLowerCase().trim() === question.toLowerCase().trim()
-    )
-    if (!isDuplicate) {
-      questions.push({ question, timestamp, answered: false })
-      await put(`sarah-unknown/questions.json`, JSON.stringify(questions, null, 2), {
-        access: 'public',
-        addRandomSuffix: false,
-        allowOverwrite: true,
-      })
-    }
-  } catch (err) {
-    console.error('[chat] failed to log unknown question:', err)
+    await fetch(`${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/api/sarah-learns`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question }),
+    })
+  } catch {
+    // fire-and-forget — ignore errors
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
+    if (!apiKey) {
+      return new Response(JSON.stringify({ error: 'Chat is not configured yet.' }), { status: 503 })
+    }
+
     const { messages } = await req.json()
 
     if (!Array.isArray(messages) || messages.length === 0) {
@@ -89,12 +63,8 @@ export async function POST(req: NextRequest) {
     }
 
     const trimmed = messages.slice(-20)
+    const systemPrompt = `${PERSONALITY}\n\n${KOLABO_KNOWLEDGE}`
 
-    const systemPrompt = `${PERSONALITY}
-
-${KOLABO_KNOWLEDGE}`
-
-    // Stream the response so it starts arriving immediately (avoids 10s timeout)
     const stream = await client.messages.create({
       model: 'claude-haiku-5-5',
       max_tokens: 500,
@@ -116,11 +86,10 @@ ${KOLABO_KNOWLEDGE}`
               controller.enqueue(encoder.encode(chunk))
             }
           }
-          // After streaming done, log unknown questions in background
           if (detectUnknown(fullText) && trimmed.length > 0) {
             const lastUserMsg = [...trimmed].reverse().find(m => m.role === 'user')
             if (lastUserMsg) {
-              logUnknownQuestion(lastUserMsg.content as string).catch(() => {})
+              logUnknownQuestion(lastUserMsg.content as string)
             }
           }
         } finally {
@@ -132,8 +101,7 @@ ${KOLABO_KNOWLEDGE}`
     return new Response(readable, {
       headers: {
         'Content-Type': 'text/plain; charset=utf-8',
-        'Transfer-Encoding': 'chunked',
-        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'no-cache',
       },
     })
   } catch (err: unknown) {
