@@ -110,11 +110,7 @@ export function InfinitePhotoGrid({ photos, category }: InfinitePhotoGridProps) 
               {/* Photo overlay info */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <div className="absolute bottom-4 left-4 right-4 text-white">
-                  {photo.title && (
-                    <h3 className="font-semibold text-sm mb-1 bg-black/50 px-2 py-1 rounded">
-                      {photo.title}
-                    </h3>
-                  )}
+                  {/* titles hidden until photos are verified */}
                   {photo.date && (
                     <p className="text-xs bg-black/50 px-2 py-1 rounded inline-block">
                       {new Date(photo.date).toLocaleDateString()}
@@ -215,7 +211,7 @@ export function InfinitePhotoGrid({ photos, category }: InfinitePhotoGridProps) 
               <div className="w-80 bg-white p-6 overflow-y-auto">
                 <div className="space-y-4">
                   {/* Photo title */}
-                  {photos[selectedImage].title && (
+                  {false && photos[selectedImage].title && (
                     <div>
                       <h2 className="text-xl font-bold font-sora">
                         {photos[selectedImage].title}
