@@ -7,7 +7,7 @@ export function Hero() {
     <section className="relative h-screen flex items-center justify-center">
       <div className="absolute inset-0 z-0">
         <Image
-          src="/gallery/featured/hero (1).jpg"
+          src="/gallery/instagram/ig-01.jpg"
           alt="Romantic wedding photography"
           fill
           className="object-cover"
