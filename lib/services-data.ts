@@ -99,27 +99,27 @@ export const SERVICE_CATEGORIES: Record<ServiceCategory, { label: string; descri
   wedding: {
     label: "Portrait",
     description: "Bold, expressive portraits that capture personality and style.",
-    heroImage: "/gallery/instagram/ig-01.jpg",
+    heroImage: "/gallery/featured/hero (1).jpg",
   },
   engagement: {
     label: "Fashion",
     description: "Editorial and fashion photography that highlights your style.",
-    heroImage: "/gallery/whatsapp/wa-g1-08.jpg",
+    heroImage: "/gallery/featured/hero (8).jpg",
   },
   maternity: {
     label: "Kid Photography",
     description: "Joyful, natural photography capturing the energy of children.",
-    heroImage: "/gallery/whatsapp/wa-g7-01.jpg",
+    heroImage: "/gallery/featured/hero (10).jpg",
   },
   minis: {
     label: "Indoor Photography & Portrait",
     description: "Studio and indoor sessions that bring out the best in every subject.",
-    heroImage: "/gallery/whatsapp/wa-g7-02.jpg",
+    heroImage: "/gallery/featured/hero (12).jpg",
   },
   portrait: {
     label: "Outdoor Photography",
     description: "Natural light outdoor sessions capturing authentic moments.",
-    heroImage: "/gallery/instagram/ig-05.jpg",
+    heroImage: "/gallery/featured/hero (13).jpg",
   },
 }
 
