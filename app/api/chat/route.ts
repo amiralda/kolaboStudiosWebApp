@@ -70,6 +70,7 @@ async function logUnknownQuestion(question: string): Promise<void> {
       await put(`sarah-unknown/questions.json`, JSON.stringify(questions, null, 2), {
         access: 'public',
         addRandomSuffix: false,
+        allowOverwrite: true,
       })
     }
   } catch (err) {
