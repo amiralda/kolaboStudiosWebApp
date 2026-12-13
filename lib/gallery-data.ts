@@ -340,9 +340,9 @@ const featuredPhotos: PhotoMetadata[] = [
 export const galleryData: Record<string, GalleryCategory> = {
   weddings: {
     id: "weddings",
-    title: "Weddings",
+    title: "Portrait",
     description:
-      "Capturing the magic of your special day with timeless elegance and authentic emotion.",
+      "Bold, expressive portraits that capture personality, style and authentic emotion.",
     heroImage: "/gallery/instagram/ig-01.jpg",
     totalPhotos: featuredPhotos.length,
     photos: featuredPhotos,
@@ -350,9 +350,9 @@ export const galleryData: Record<string, GalleryCategory> = {
 
   engagement: {
     id: "engagement",
-    title: "Engagement",
+    title: "Fashion",
     description:
-      "Celebrating your love story with romantic and playful engagement photography.",
+      "Editorial and fashion photography that highlights your style and presence.",
     heroImage: "/gallery/whatsapp/wa-g1-08.jpg",
     totalPhotos: 3,
     photos: [
@@ -395,9 +395,9 @@ export const galleryData: Record<string, GalleryCategory> = {
 
   maternity: {
     id: "maternity",
-    title: "Maternity",
+    title: "Kid Photography",
     description:
-      "Documenting the beautiful journey of motherhood with grace and artistry.",
+      "Joyful, natural photography that captures the energy and spirit of children.",
     heroImage: "/gallery/instagram/ig-04.jpg",
     totalPhotos: 9,
     photos: [
@@ -514,9 +514,9 @@ export const galleryData: Record<string, GalleryCategory> = {
 
   portrait: {
     id: "portrait",
-    title: "Portrait",
+    title: "Outdoor Photography",
     description:
-      "Bold, expressive portraits — studio sessions, beauty, fashion, and concept work from our Instagram.",
+      "Natural light outdoor sessions that capture authentic moments in beautiful settings.",
     heroImage: "/gallery/instagram/ig-05.jpg",
     totalPhotos: 86,
     photos: [
@@ -1533,9 +1533,9 @@ export const galleryData: Record<string, GalleryCategory> = {
 
   minis: {
     id: "minis",
-    title: "Mini Sessions",
+    title: "Indoor Photography & Portrait",
     description:
-      "Quick and beautiful photography sessions perfect for families and couples.",
+      "Studio and indoor sessions that bring out the best in every subject.",
     heroImage: "/gallery/whatsapp/wa-g7-01.jpg",
     totalPhotos: 5,
     photos: [
