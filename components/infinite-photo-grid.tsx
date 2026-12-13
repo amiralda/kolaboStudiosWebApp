@@ -210,14 +210,7 @@ export function InfinitePhotoGrid({ photos, category }: InfinitePhotoGridProps) 
               {/* Metadata sidebar */}
               <div className="w-80 bg-white p-6 overflow-y-auto">
                 <div className="space-y-4">
-                  {/* Photo title */}
-                  {false && photos[selectedImage].title && (
-                    <div>
-                      <h2 className="text-xl font-bold font-sora">
-                        {photos[selectedImage].title}
-                      </h2>
-                    </div>
-                  )}
+                  {/* Photo title hidden until verified */}
 
                   {/* Photo description */}
                   {photos[selectedImage].description && (
