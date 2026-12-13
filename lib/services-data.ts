@@ -97,29 +97,29 @@ export const SERVICE_BY_KEY: Record<string, ServiceOption> = Object.fromEntries(
 
 export const SERVICE_CATEGORIES: Record<ServiceCategory, { label: string; description: string; heroImage: string }> = {
   wedding: {
-    label: "Weddings",
-    description: "Your love story, beautifully documented.",
-    heroImage: "/gallery/featured/hero (1).jpg",
+    label: "Portrait",
+    description: "Bold, expressive portraits that capture personality and style.",
+    heroImage: "/gallery/instagram/ig-01.jpg",
   },
   engagement: {
-    label: "Engagements",
-    description: "Relaxed, authentic couples photography.",
-    heroImage: "/gallery/featured/hero (8).jpg",
+    label: "Fashion",
+    description: "Editorial and fashion photography that highlights your style.",
+    heroImage: "/gallery/whatsapp/wa-g1-08.jpg",
   },
   maternity: {
-    label: "Maternity",
-    description: "Celebrating new life and new beginnings.",
-    heroImage: "/gallery/featured/hero (10).jpg",
+    label: "Kid Photography",
+    description: "Joyful, natural photography capturing the energy of children.",
+    heroImage: "/gallery/whatsapp/wa-g7-01.jpg",
   },
   minis: {
-    label: "Mini Sessions",
-    description: "Studio-quality portraits in a focused format.",
-    heroImage: "/gallery/featured/hero (12).jpg",
+    label: "Indoor Photography & Portrait",
+    description: "Studio and indoor sessions that bring out the best in every subject.",
+    heroImage: "/gallery/whatsapp/wa-g7-02.jpg",
   },
   portrait: {
-    label: "Portraits",
-    description: "Timeless individual and family portraits.",
-    heroImage: "/gallery/featured/hero (13).jpg",
+    label: "Outdoor Photography",
+    description: "Natural light outdoor sessions capturing authentic moments.",
+    heroImage: "/gallery/instagram/ig-05.jpg",
   },
 }
 
