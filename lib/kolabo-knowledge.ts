@@ -24,26 +24,26 @@ Session Planner: kolabostudios.com/plan
 ### Family & Portrait
 - Portrait Session (2h): $250 | deposit = $150
 - Family Session (3h): $300 | deposit = $180
-- Couples/Anniversary (2h): $300 | deposit = $180
+- Couples/Anniversary (4h): $500 | deposit = $300
 
 ### Life Events
 - Maternity (2h): $550 | deposit = $330
 - Newborn (2h): $400 | deposit = $240
 - Birthday Party (4h): $400 | deposit = $240
-- Graduation (2h): $300 | deposit = $180
+- Graduation (6h): $800 | deposit = $480
 - Baptism/Christening (2h): $300 | deposit = $180
 
 ### Professional
 - Headshots (1h): $150 | deposit = $90
 - Corporate/Business (2h): $450 | deposit = $270
-- Real Estate (2h): $250 | deposit = $150
+- Real Estate (2h): $650 | deposit = $390
 - Fashion (3h): $550 | deposit = $330
 
 ### Specialty
 - Boudoir (2h): $400 | deposit = $240
-- Event Coverage (4h): $600 | deposit = $360
-- Sports (2h): $300 | deposit = $180
-- Pet Photography (1h): $150 | deposit = $90
+- Event Coverage (4h): $1,000 | deposit = $600
+- Sports (2h): $400 | deposit = $240
+- Pet Photography (2h): $300 | deposit = $180
 
 ## Retouching Services
 Ordered at kolabostudios.com/retouch-services

@@ -5,7 +5,7 @@ import { Check } from 'lucide-react'
 
 export const metadata = {
   title: 'Pricing - Kolabo Studios',
-  description: 'Photography pricing for portrait, family, wedding, engagement, and maternity sessions, plus retouching rates.',
+  description: 'Photography pricing for portrait, family, wedding, engagement, maternity, events, graduations, headshots and more, plus retouching rates.',
 }
 
 const packages = [
@@ -81,6 +81,40 @@ const packages = [
   },
 ]
 
+// Keep in sync with SERVICES in app/booking/page.tsx and the API routes.
+const moreSessions: { group: string; items: { key: string; name: string; hours: number; price: number }[] }[] = [
+  {
+    group: 'Life Events',
+    items: [
+      { key: 'newborn2', name: 'Newborn', hours: 2, price: 400 },
+      { key: 'birthday4', name: 'Birthday Party', hours: 4, price: 400 },
+      { key: 'graduation6', name: 'Graduation', hours: 6, price: 800 },
+      { key: 'baptism2', name: 'Baptism / Christening', hours: 2, price: 300 },
+      { key: 'couples4', name: 'Couples / Anniversary', hours: 4, price: 500 },
+    ],
+  },
+  {
+    group: 'Professional',
+    items: [
+      { key: 'headshots1', name: 'Headshots', hours: 1, price: 150 },
+      { key: 'corporate2', name: 'Corporate / Business', hours: 2, price: 450 },
+      { key: 'realestate2', name: 'Real Estate', hours: 2, price: 650 },
+      { key: 'fashion3', name: 'Fashion', hours: 3, price: 550 },
+    ],
+  },
+  {
+    group: 'Specialty',
+    items: [
+      { key: 'event4', name: 'Event Coverage', hours: 4, price: 1000 },
+      { key: 'boudoir2', name: 'Boudoir', hours: 2, price: 400 },
+      { key: 'sports2', name: 'Sports', hours: 2, price: 400 },
+      { key: 'pet2', name: 'Pet Photography', hours: 2, price: 300 },
+    ],
+  },
+]
+
+const usd = (n: number) => `$${n.toLocaleString('en-US')}`
+
 export default function PricingPage() {
   return (
     <div className="pt-16 min-h-screen">
@@ -117,6 +151,45 @@ export default function PricingPage() {
               </CardContent>
             </Card>
           ))}
+        </div>
+
+
+        <div className="mt-20">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl md:text-4xl font-bold mb-3 font-sora">More Sessions</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Every session requires a 60% non-refundable deposit to hold your date.
+            </p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-8">
+            {moreSessions.map((group) => (
+              <Card key={group.group}>
+                <CardHeader>
+                  <CardTitle className="font-sora text-xl">{group.group}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul className="divide-y">
+                    {group.items.map((item) => (
+                      <li key={item.key}>
+                        <Link
+                          href={`/booking?service=${item.key}`}
+                          className="flex items-start justify-between gap-4 py-3 hover:text-primary transition-colors"
+                        >
+                          <span>
+                            <span className="font-medium">{item.name}</span>
+                            <span className="block text-sm text-muted-foreground">
+                              {item.hours}h · {usd(Math.round(item.price * 0.6))} deposit
+                            </span>
+                          </span>
+                          <span className="font-bold whitespace-nowrap">{usd(item.price)}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
 
         <div className="text-center mt-12">
