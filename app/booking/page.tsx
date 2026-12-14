@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { trackBookingStarted, trackBookingRequestSubmitted } from "@/lib/analytics";
 
-type ServiceKey = "wedding4" | "wedding8" | "engagement4" | "engagement5" | "maternity2" | "portrait2" | "family3" | "birthday4" | "newborn2" | "graduation2" | "headshots1" | "event4" | "couples2" | "baptism2" | "boudoir2" | "corporate2" | "realestate2" | "pet1" | "sports2" | "fashion3";
+type ServiceKey = "wedding4" | "wedding8" | "engagement4" | "engagement5" | "maternity2" | "portrait2" | "family3" | "birthday4" | "newborn2" | "graduation6" | "headshots1" | "event4" | "couples4" | "baptism2" | "boudoir2" | "corporate2" | "realestate2" | "pet2" | "sports2" | "fashion3";
 
 const SERVICES: Record<ServiceKey, { label: string; hours: number; priceUsd: number }> = {
   wedding4:     { label: "Wedding (4h)",      hours: 4, priceUsd: 1500 },
@@ -18,16 +18,16 @@ const SERVICES: Record<ServiceKey, { label: string; hours: number; priceUsd: num
   family3:      { label: "Family (3h)",       hours: 3, priceUsd: 300  },
   birthday4:    { label: "Birthday Party (4h)", hours: 4, priceUsd: 400 },
   newborn2:     { label: "Newborn (2h)",      hours: 2, priceUsd: 400  },
-  graduation2:  { label: "Graduation (2h)",   hours: 2, priceUsd: 300  },
+  graduation6:  { label: "Graduation (6h)",   hours: 6, priceUsd: 800  },
   headshots1:   { label: "Headshots (1h)",    hours: 1, priceUsd: 150  },
-  event4:       { label: "Event Coverage (4h)", hours: 4, priceUsd: 600 },
-  couples2:     { label: "Couples / Anniversary (2h)", hours: 2, priceUsd: 300 },
+  event4:       { label: "Event Coverage (4h)", hours: 4, priceUsd: 1000 },
+  couples4:     { label: "Couples / Anniversary (4h)", hours: 4, priceUsd: 500 },
   baptism2:     { label: "Baptism / Christening (2h)", hours: 2, priceUsd: 300 },
   boudoir2:     { label: "Boudoir (2h)",      hours: 2, priceUsd: 400  },
   corporate2:   { label: "Corporate / Business (2h)", hours: 2, priceUsd: 450 },
-  realestate2:  { label: "Real Estate (2h)",  hours: 2, priceUsd: 250  },
-  pet1:         { label: "Pet Photography (1h)", hours: 1, priceUsd: 150 },
-  sports2:      { label: "Sports (2h)",       hours: 2, priceUsd: 300  },
+  realestate2:  { label: "Real Estate (2h)",  hours: 2, priceUsd: 650  },
+  pet2:         { label: "Pet Photography (2h)", hours: 2, priceUsd: 300 },
+  sports2:      { label: "Sports (2h)",       hours: 2, priceUsd: 400  },
   fashion3:     { label: "Fashion (3h)",      hours: 3, priceUsd: 550  },
 };
 
