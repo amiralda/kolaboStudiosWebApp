@@ -16,6 +16,28 @@ const WA_DIGITS = (process.env.NEXT_PUBLIC_WHATSAPP_E164 ?? PHONE).replace(/\D/g
 // 🎄 Flip to false after Dec 25
 const XMAS = true
 
+// Small (192px, ~4 KB) versions of the avatar. The 1600px originals stay in
+// /public as source files, but the 56px bubble should never load them.
+const AVATAR = XMAS ? '/sarah-avatar-xmas-sm.webp' : '/sarah-avatar-sm.webp'
+
+// Pop-up message next to the launcher, shown once per browser session
+const TEASER_DELAY_MS = 6000
+const TEASER_KEY = 'sarah-teaser-dismissed'
+
+const TEASERS: Record<Lang, string> = {
+  en: XMAS ? "🎄 Hi! I'm Sarah. Need help booking?" : "Hi! 👋 I'm Sarah. Need help booking?",
+  fr: XMAS ? "🎄 Bonjour ! Je suis Sarah. Besoin d'aide pour réserver ?" : "Bonjour ! 👋 Je suis Sarah. Besoin d'aide pour réserver ?",
+  es: XMAS ? "🎄 ¡Hola! Soy Sarah. ¿Necesitas ayuda para reservar?" : "¡Hola! 👋 Soy Sarah. ¿Necesitas ayuda para reservar?",
+  ht: XMAS ? "🎄 Bonjou! Mwen se Sarah. Ou bezwen èd pou fè yon booking?" : "Bonjou! 👋 Mwen se Sarah. Ou bezwen èd pou fè yon booking?",
+}
+
+const TYPING: Record<Lang, string> = {
+  en: 'Sarah is typing',
+  fr: 'Sarah écrit',
+  es: 'Sarah está escribiendo',
+  ht: 'Sarah ap ekri',
+}
+
 const GREETINGS: Record<Lang, string> = {
   en: XMAS
     ? "🎄 Hi! I'm Sarah with Kolabo Studios. Happy holidays! We still have a few Christmas Mini spots left — $225 paid in full, through Dec 22. How can I help you?"
@@ -50,6 +72,7 @@ export default function ChatWidget() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [showContactOptions, setShowContactOptions] = useState(false)
+  const [showTeaser, setShowTeaser] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -65,6 +88,27 @@ export default function ChatWidget() {
       setInput('')
     }
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Show the pop-up message once per session, a few seconds after the page loads
+  useEffect(() => {
+    if (open) { setShowTeaser(false); return }
+    let dismissed = false
+    try { dismissed = sessionStorage.getItem(TEASER_KEY) === '1' } catch {}
+    if (dismissed) return
+    const t = setTimeout(() => setShowTeaser(true), TEASER_DELAY_MS)
+    return () => clearTimeout(t)
+  }, [open])
+
+  function dismissTeaser() {
+    setShowTeaser(false)
+    try { sessionStorage.setItem(TEASER_KEY, '1') } catch {}
+  }
+
+  function openChat() {
+    dismissTeaser()
+    setOpen(true)
+    setMinimized(false)
+  }
 
   useEffect(() => {
     if (open && !minimized) {
@@ -121,22 +165,41 @@ export default function ChatWidget() {
     <>
       {/* Launcher button */}
       <div className="fixed right-4 bottom-4 md:right-6 md:bottom-6 z-[9999] flex flex-col items-end gap-2">
+        {!open && showTeaser && (
+          <div className="relative max-w-[230px] animate-in fade-in slide-in-from-bottom-2 zoom-in-95 duration-300 motion-reduce:animate-none">
+            <button
+              onClick={openChat}
+              className="block text-left bg-white text-gray-800 text-sm leading-snug rounded-2xl rounded-br-sm shadow-lg border border-gray-100 pl-3.5 pr-7 py-2.5 hover:shadow-xl transition-shadow"
+            >
+              {TEASERS[lang]}
+            </button>
+            <button
+              onClick={dismissTeaser}
+              aria-label="Dismiss"
+              className="absolute top-1 right-1 grid place-items-center w-5 h-5 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          </div>
+        )}
         {!open && (
-          <button
-            aria-label="Open chat"
-            onClick={() => { setOpen(true); setMinimized(false) }}
-            className="relative w-14 h-14 rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-105 overflow-hidden border-2 border-primary"
-          >
-            <img src={XMAS ? "/sarah-avatar.webp" : "/sarah-avatar.png"} alt="Chat with Sarah" className="w-full h-full object-cover object-top" />
-            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-green-400 rounded-full border-2 border-white" />
-          </button>
+          <div className="motion-safe:animate-sarah-float">
+            <button
+              aria-label="Open chat"
+              onClick={openChat}
+              className="relative block w-14 h-14 rounded-full shadow-lg hover:shadow-xl transition-transform hover:scale-105 border-2 border-primary motion-safe:animate-sarah-glow animate-in zoom-in-50 fade-in duration-500 motion-reduce:animate-none"
+            >
+              <img src={AVATAR} width={56} height={56} alt="Chat with Sarah" className="w-full h-full rounded-full object-cover object-top" />
+              <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-green-400 rounded-full border-2 border-white" />
+            </button>
+          </div>
         )}
       </div>
 
       {/* Chat panel */}
       {open && (
         <div
-          className={`fixed right-4 bottom-4 md:right-6 md:bottom-6 z-[9999] w-[calc(100vw-2rem)] max-w-sm bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col transition-all ${
+          className={`fixed right-4 bottom-4 md:right-6 md:bottom-6 z-[9999] w-[calc(100vw-2rem)] max-w-sm bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col transition-all animate-in fade-in slide-in-from-bottom-6 zoom-in-95 origin-bottom-right duration-300 motion-reduce:animate-none ${
             minimized ? 'h-14' : 'h-[520px] max-h-[80vh]'
           }`}
         >
@@ -151,7 +214,7 @@ export default function ChatWidget() {
               </span>
             )}
             <div className="relative">
-              <img src={XMAS ? "/sarah-avatar.webp" : "/sarah-avatar.png"} alt="Sarah" className="w-8 h-8 rounded-full object-cover object-top" />
+              <img src={AVATAR} width={32} height={32} alt="Sarah" className="w-8 h-8 rounded-full object-cover object-top" />
               <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 rounded-full border-2 border-white" />
             </div>
             <div className="flex-1 min-w-0">
@@ -192,7 +255,7 @@ export default function ChatWidget() {
               {/* Messages */}
               <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 bg-gray-50">
                 {messages.map((msg, i) => (
-                  <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div key={i} className={`flex animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                     <div
                       className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
                         msg.role === 'user'
@@ -205,9 +268,11 @@ export default function ChatWidget() {
                   </div>
                 ))}
                 {loading && (
-                  <div className="flex justify-start">
-                    <div className="bg-white border border-gray-100 shadow-sm rounded-2xl rounded-bl-sm px-4 py-2.5 text-sm text-gray-400">
-                      <span className="inline-flex gap-1">
+                  <div className="flex items-end gap-2 justify-start animate-in fade-in duration-200 motion-reduce:animate-none">
+                    <img src={AVATAR} width={24} height={24} alt="" className="w-6 h-6 rounded-full object-cover object-top shrink-0" />
+                    <div className="bg-white border border-gray-100 shadow-sm rounded-2xl rounded-bl-sm px-4 py-2.5 text-xs text-gray-400 inline-flex items-center gap-2">
+                      <span>{TYPING[lang]}</span>
+                      <span className="inline-flex gap-1" aria-hidden="true">
                         <span className="w-1.5 h-1.5 bg-gray-300 rounded-full animate-bounce [animation-delay:0ms]" />
                         <span className="w-1.5 h-1.5 bg-gray-300 rounded-full animate-bounce [animation-delay:150ms]" />
                         <span className="w-1.5 h-1.5 bg-gray-300 rounded-full animate-bounce [animation-delay:300ms]" />
@@ -287,7 +352,7 @@ export default function ChatWidget() {
               className="flex-1 flex items-center px-4 gap-3 text-left"
               onClick={() => setMinimized(false)}
             >
-              <img src={XMAS ? "/sarah-avatar.webp" : "/sarah-avatar.png"} alt="Sarah" className="w-6 h-6 rounded-full object-cover object-top shrink-0" />
+              <img src={AVATAR} width={24} height={24} alt="Sarah" className="w-6 h-6 rounded-full object-cover object-top shrink-0" />
               <span className="text-sm font-medium text-gray-700">Sarah — Kolabo Studios</span>
             </button>
           )}

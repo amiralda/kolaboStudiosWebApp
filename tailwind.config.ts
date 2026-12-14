@@ -62,10 +62,21 @@ const config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        // Sarah chat launcher: gentle "breathing" float + soft glow ring
+        "sarah-float": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-4px)" },
+        },
+        "sarah-glow": {
+          "0%": { boxShadow: "0 0 0 0 hsl(var(--primary) / 0.45)" },
+          "70%, 100%": { boxShadow: "0 0 0 14px hsl(var(--primary) / 0)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "sarah-float": "sarah-float 3.2s ease-in-out infinite",
+        "sarah-glow": "sarah-glow 2.6s ease-out infinite",
       },
       fontFamily: {
         'inter': ['var(--font-inter)', 'sans-serif'],
