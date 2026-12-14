@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import Stripe from "stripe"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
+import { SERVICE_PRICES_USD } from "@/lib/booking-services"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -31,28 +32,12 @@ const SERVER_PRICES_USD: Record<string, number> = {
   "engagement-5h": 1100,
   maternity: 550,
   "maternity-2h": 550,
-  // Exact keys used by /booking (exact match beats the prefix fallback below,
-  // so the deposit charged always matches the price shown on the booking page)
-  wedding4: 1500,
-  wedding8: 2800,
-  engagement4: 900,
-  engagement5: 1100,
-  maternity2: 550,
   portrait: 250,
   family: 300,
-  birthday4: 400,
-  newborn2: 400,
-  graduation6: 800,
-  headshots1: 150,
-  event4: 1000,
-  couples4: 500,
-  baptism2: 300,
-  boudoir2: 400,
-  corporate2: 450,
-  realestate2: 650,
-  pet2: 300,
-  sports2: 400,
-  fashion3: 550,
+  // Exact keys used by /booking, from lib/booking-services.ts (exact match beats
+  // the prefix fallback below, so the deposit charged always matches the price
+  // shown on the booking page)
+  ...SERVICE_PRICES_USD,
 }
 
 const ALLOWED_SERVICES = new Set(Object.keys(SERVER_PRICES_USD))

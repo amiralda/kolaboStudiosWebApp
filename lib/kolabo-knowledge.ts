@@ -1,6 +1,26 @@
 // Kolabo Studios — comprehensive knowledge base for Sarah AI assistant
 // Update this file to teach Sarah new information
 
+import { SERVICES, SERVICE_KEYS, formatUsd, type ServiceCategory } from './booking-services'
+
+// Prices come from lib/booking-services.ts — edit them there, not here.
+const CATEGORY_ORDER: ServiceCategory[] = [
+  'Wedding',
+  'Engagement',
+  'Family & Portrait',
+  'Life Events',
+  'Professional',
+  'Specialty',
+]
+
+const PRICING_KNOWLEDGE = CATEGORY_ORDER.map((category) => {
+  const lines = SERVICE_KEYS.filter((k) => SERVICES[k].category === category).map((k) => {
+    const s = SERVICES[k]
+    return `- ${s.label}: ${formatUsd(s.priceUsd)} | 60% deposit = ${formatUsd(Math.round(s.priceUsd * 0.6))}`
+  })
+  return `### ${category}\n${lines.join('\n')}`
+}).join('\n\n')
+
 export const KOLABO_KNOWLEDGE = `
 ## About Kolabo Studios
 Kolabo Studios is a professional photography studio based in South Jersey (serving NJ, PA, and surrounding areas).
@@ -10,40 +30,12 @@ Website: kolabostudios.com
 Booking: kolabostudios.com/booking
 Contact form: kolabostudios.com/contact
 Session Planner: kolabostudios.com/plan
+Instagram: instagram.com/kolabostudios
+Facebook: facebook.com/kolabostudios
+TikTok: @kolabostudios (tiktok.com/@kolabostudios, shows as "KolaboStudios")
 
 ## Photography Services & Pricing (USD)
-
-### Wedding Photography
-- Wedding – 4 Hours: $1,500 | 60% deposit = $900
-- Wedding – Full Day (8 Hours): $2,800 | 60% deposit = $1,680
-
-### Engagement Sessions
-- Engagement – 4 Hours: $900 | deposit = $540
-- Engagement – 5 Hours: $1,100 | deposit = $660
-
-### Family & Portrait
-- Portrait Session (2h): $250 | deposit = $150
-- Family Session (3h): $300 | deposit = $180
-- Couples/Anniversary (4h): $500 | deposit = $300
-
-### Life Events
-- Maternity (2h): $550 | deposit = $330
-- Newborn (2h): $400 | deposit = $240
-- Birthday Party (4h): $400 | deposit = $240
-- Graduation (6h): $800 | deposit = $480
-- Baptism/Christening (2h): $300 | deposit = $180
-
-### Professional
-- Headshots (1h): $150 | deposit = $90
-- Corporate/Business (2h): $450 | deposit = $270
-- Real Estate (2h): $650 | deposit = $390
-- Fashion (3h): $550 | deposit = $330
-
-### Specialty
-- Boudoir (2h): $400 | deposit = $240
-- Event Coverage (4h): $1,000 | deposit = $600
-- Sports (2h): $400 | deposit = $240
-- Pet Photography (2h): $300 | deposit = $180
+${PRICING_KNOWLEDGE}
 
 ## Retouching Services
 Ordered at kolabostudios.com/retouch-services

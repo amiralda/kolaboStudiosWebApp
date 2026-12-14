@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Check } from 'lucide-react'
+import { SERVICES as S, formatUsd as usd, servicesInCategory } from '@/lib/booking-services'
 
 export const metadata = {
   title: 'Pricing - Kolabo Studios',
@@ -11,10 +12,10 @@ export const metadata = {
 const packages = [
   {
     name: 'Portrait',
-    price: 'From $250',
+    price: `From ${usd(S.portrait2.priceUsd)}`,
     per: 'per session',
     features: [
-      '2-hour session',
+      `${S.portrait2.hours}-hour session`,
       '6–10 edited photos',
       '3 outfit changes',
       'At your home or our Glassboro, NJ studio',
@@ -23,24 +24,24 @@ const packages = [
   },
   {
     name: 'Family',
-    price: '$300',
+    price: usd(S.family3.priceUsd),
     per: 'per session',
     features: [
-      '3-hour session',
+      `${S.family3.hours}-hour session`,
       '20+ edited photos',
       'Online gallery + print release',
       '2-week delivery',
-      '$180 (60%) non-refundable deposit to hold your date',
+      `${usd(Math.round(S.family3.priceUsd * 0.6))} (60%) non-refundable deposit to hold your date`,
     ],
     cta: 'Book a Family Session',
   },
   {
     name: 'Wedding',
-    price: 'From $1,500',
+    price: `From ${usd(S.wedding4.priceUsd)}`,
     per: 'by coverage',
     features: [
-      '4-hour coverage — $1,500',
-      '8-hour coverage — $2,800',
+      `${S.wedding4.hours}-hour coverage — ${usd(S.wedding4.priceUsd)}`,
+      `${S.wedding8.hours}-hour coverage — ${usd(S.wedding8.priceUsd)}`,
       'Full-day coverage — custom quote',
       '60% non-refundable deposit to hold your date',
     ],
@@ -48,21 +49,21 @@ const packages = [
   },
   {
     name: 'Engagement',
-    price: 'From $900',
+    price: `From ${usd(S.engagement4.priceUsd)}`,
     per: 'by coverage',
     features: [
-      '4-hour session — $900',
-      '5-hour session — $1,100',
+      `${S.engagement4.hours}-hour session — ${usd(S.engagement4.priceUsd)}`,
+      `${S.engagement5.hours}-hour session — ${usd(S.engagement5.priceUsd)}`,
       '60% non-refundable deposit to hold your date',
     ],
     cta: 'Book an Engagement Session',
   },
   {
     name: 'Maternity',
-    price: '$550',
+    price: usd(S.maternity2.priceUsd),
     per: 'per session',
     features: [
-      '2-hour session',
+      `${S.maternity2.hours}-hour session`,
       '60% non-refundable deposit to hold your date',
     ],
     cta: 'Book a Maternity Session',
@@ -81,39 +82,13 @@ const packages = [
   },
 ]
 
-// Keep in sync with SERVICES in app/booking/page.tsx and the API routes.
-const moreSessions: { group: string; items: { key: string; name: string; hours: number; price: number }[] }[] = [
-  {
-    group: 'Life Events',
-    items: [
-      { key: 'newborn2', name: 'Newborn', hours: 2, price: 400 },
-      { key: 'birthday4', name: 'Birthday Party', hours: 4, price: 400 },
-      { key: 'graduation6', name: 'Graduation', hours: 6, price: 800 },
-      { key: 'baptism2', name: 'Baptism / Christening', hours: 2, price: 300 },
-      { key: 'couples4', name: 'Couples / Anniversary', hours: 4, price: 500 },
-    ],
-  },
-  {
-    group: 'Professional',
-    items: [
-      { key: 'headshots1', name: 'Headshots', hours: 1, price: 150 },
-      { key: 'corporate2', name: 'Corporate / Business', hours: 2, price: 450 },
-      { key: 'realestate2', name: 'Real Estate', hours: 2, price: 650 },
-      { key: 'fashion3', name: 'Fashion', hours: 3, price: 550 },
-    ],
-  },
-  {
-    group: 'Specialty',
-    items: [
-      { key: 'event4', name: 'Event Coverage', hours: 4, price: 1000 },
-      { key: 'boudoir2', name: 'Boudoir', hours: 2, price: 400 },
-      { key: 'sports2', name: 'Sports', hours: 2, price: 400 },
-      { key: 'pet2', name: 'Pet Photography', hours: 2, price: 300 },
-    ],
-  },
-]
-
-const usd = (n: number) => `$${n.toLocaleString('en-US')}`
+// Services that don't have their own card above. Prices come from lib/booking-services.ts.
+const moreSessions = (['Life Events', 'Professional', 'Specialty'] as const).map((group) => ({
+  group,
+  items: servicesInCategory(group)
+    .filter((key) => key !== 'maternity2') // has its own card
+    .map((key) => ({ key, name: S[key].name, hours: S[key].hours, price: S[key].priceUsd })),
+}))
 
 export default function PricingPage() {
   return (
