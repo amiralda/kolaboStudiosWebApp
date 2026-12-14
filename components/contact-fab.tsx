@@ -13,7 +13,7 @@ import { Phone, MessageCircle, MessageSquareText, X, Globe } from "lucide-react"
 
 // Business number (E.164). Env vars override when set; the published business
 // number is the fallback so the buttons never render with an empty number.
-const FALLBACK_PHONE_E164 = "+18565955203";
+const FALLBACK_PHONE_E164 = "+18563902347";
 const PHONE = process.env.NEXT_PUBLIC_PHONE_E164 || FALLBACK_PHONE_E164;
 const WA_DIGITS = (process.env.NEXT_PUBLIC_WHATSAPP_E164 ?? PHONE).replace(/\D/g, "");
 

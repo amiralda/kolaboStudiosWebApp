@@ -186,9 +186,9 @@ Set these in Vercel → \*Project\* → \*Settings\* → \*Environment Variables
 
 | `NEXT\_PUBLIC\_SITE\_URL`    | `https://kolabostudios.com` | Used for absolute metadata URLs |
 
-| `NEXT\_PUBLIC\_PHONE\_E164`  | `+18565955203`           | Main phone (E.164 format)     |
+| `NEXT\_PUBLIC\_PHONE\_E164`  | `+18563902347`           | Main phone (E.164 format)     |
 
-| `NEXT\_PUBLIC\_WHATSAPP\_E164` | `+18565955203`         | WhatsApp phone (optional; defaults to the main phone) |
+| `NEXT\_PUBLIC\_WHATSAPP\_E164` | `+18563902347`         | WhatsApp phone (optional; defaults to the main phone) |
 
 
 
