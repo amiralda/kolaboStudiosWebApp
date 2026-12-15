@@ -3,7 +3,8 @@ import { z } from "zod"
 import { MEMBERSHIP_CONFIG } from "@/lib/membership/config"
 import { isMembershipVisible } from "@/lib/membership/flags"
 import { createSupabaseServerClient } from "@/lib/database/supabase"
-import { sendMembershipWaitlistNotification } from "@/lib/email/resend-client"
+import { notifyWaitlistJoined } from "@/lib/membership/notify"
+import { buildQuote, formatCents } from "@/lib/membership/quote"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 
 export const runtime = "nodejs"
@@ -31,6 +32,8 @@ const Body = z.object({
     .optional(),
   contactConsent: z.literal(true, { errorMap: () => ({ message: "Please agree to be contacted about the membership." }) }),
   marketingConsent: z.boolean().default(false),
+  // Separate, explicit opt-in to text messages (needs a phone number).
+  smsConsent: z.boolean().default(false),
   // Honeypot: hidden in the form; humans leave it empty.
   company: z.string().max(100).optional(),
 })
@@ -54,6 +57,9 @@ export async function POST(req: NextRequest) {
   }
   const d = parsed.data
   if (d.company) return NextResponse.json({ ok: true }) // bot: pretend success
+  if (d.smsConsent && !d.phone) {
+    return NextResponse.json({ error: "Please add a phone number to receive text messages." }, { status: 400 })
+  }
 
   let supabase
   try {
@@ -75,6 +81,8 @@ export async function POST(req: NextRequest) {
       planned_occasions: (d.plannedOccasions ?? []).filter((o) => o.occasion),
       contact_consent: true,
       marketing_consent: d.marketingConsent,
+      sms_consent: d.smsConsent,
+      sms_consent_at: d.smsConsent ? new Date().toISOString() : null,
       config_version: MEMBERSHIP_CONFIG.version,
       updated_at: new Date().toISOString(),
     },
@@ -85,17 +93,37 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "We could not save your spot. Please try again." }, { status: 500 })
   }
 
-  const mail = await sendMembershipWaitlistNotification({
+  // Plan summary for the customer email (server prices; omitted if not computable).
+  let summary
+  try {
+    if (d.settlementOptionId && d.members <= MEMBERSHIP_CONFIG.maxSelfServiceMembers) {
+      const q = buildQuote({ members: d.members, settlementOptionId: d.settlementOptionId, paymentMethod: d.paymentMethod }, MEMBERSHIP_CONFIG)
+      summary = {
+        familySessions: q.familyCredits,
+        giftSessions: q.giftCredits,
+        planLabel: q.settlement.label,
+        totalUsd: formatCents(q.contractTotalCents),
+        depositUsd: formatCents(q.depositCents),
+        monthlyPayments: q.schedule.length - 1,
+        planEnds: `December 31, ${q.termEndDate.slice(0, 4)}`,
+      }
+    }
+  } catch {
+    summary = undefined
+  }
+
+  await notifyWaitlistJoined(supabase, {
     fullName: d.fullName,
     email: d.email,
-    phone: d.phone || undefined,
+    phone: d.phone || null,
+    smsConsent: d.smsConsent,
     contactPreference: d.contactPreference,
     members: d.members,
-    settlementOption: d.settlementOptionId,
+    settlementOptionId: d.settlementOptionId,
     paymentMethod: d.paymentMethod,
     marketingConsent: d.marketingConsent,
+    summary,
   })
-  if (!mail.success) console.error("[membership-waitlist] notification failed", mail.error)
 
   return NextResponse.json({ ok: true })
 }

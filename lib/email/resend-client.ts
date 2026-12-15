@@ -858,3 +858,74 @@ export async function sendMembershipWaitlistNotification(data: {
     return { success: false, error: err instanceof Error ? err.message : String(err) }
   }
 }
+
+/**
+ * Kolabo Family Membership — confirmation to the CUSTOMER after joining the
+ * waitlist. Plain, honest copy: no payment taken, prices confirmed at
+ * enrollment. (To be replaced by Muse's final CX copy.)
+ */
+export async function sendMembershipWaitlistConfirmation(data: {
+  fullName: string
+  email: string
+  summary?: {
+    familySessions: number
+    giftSessions: number
+    planLabel: string
+    totalUsd: string
+    depositUsd: string
+    monthlyPayments: number
+    planEnds: string
+  }
+}): Promise<{ success: boolean; skipped?: boolean; id?: string; error?: string }> {
+  try {
+    if (!resend || !process.env.RESEND_API_KEY) {
+      console.log("📧 Membership waitlist confirmation skipped — no RESEND_API_KEY")
+      return { success: true, skipped: true }
+    }
+    const first = escapeHtml(data.fullName.trim().split(/\s+/)[0] || data.fullName)
+    const s = data.summary
+    const row = (k: string, v: string) =>
+      `<tr><td style="padding:8px 0;border-bottom:1px solid #eee;color:#666;width:45%"><strong>${escapeHtml(k)}</strong></td><td style="padding:8px 0;border-bottom:1px solid #eee">${escapeHtml(v)}</td></tr>`
+    const summaryHtml = s
+      ? `<div style="background:#f9f9f9;border-radius:8px;padding:16px 20px;margin:20px 0">
+          <p style="margin:0 0 8px;font-weight:bold">Your plan at a glance</p>
+          <table style="width:100%;border-collapse:collapse">
+            ${row("Sessions", `${s.familySessions} family + ${s.giftSessions} to gift`)}
+            ${row("Payment option", s.planLabel)}
+            ${row("Total", s.totalUsd)}
+            ${row(s.monthlyPayments > 0 ? "Deposit at enrollment" : "Due at enrollment", s.depositUsd)}
+            ${s.monthlyPayments > 0 ? row("Then", `${s.monthlyPayments} monthly payments`) : ""}
+            ${row("Plan ends", s.planEnds)}
+          </table>
+          <p style="margin:10px 0 0;color:#888;font-size:12px">Estimate based on today's pricing. Your final price and terms are shown before you enroll.</p>
+        </div>`
+      : ""
+    const { data: sent, error } = await resend.emails.send({
+      from: "Kolabo Studios <noreply@kolabostudios.com>",
+      to: [data.email],
+      replyTo: ADMIN_EMAIL,
+      subject: "You're on the list — Kolabo Family Membership",
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px">
+          <div style="text-align:center;margin-bottom:24px">
+            <h1 style="color:#00C6AE;margin:0">Kolabo Studios</h1>
+            <p style="color:#666;margin:5px 0">One Family. One Year. A Lifetime of Memories.</p>
+          </div>
+          <div style="background:#e8f8f6;border:2px solid #00C6AE;border-radius:12px;padding:20px;text-align:center;margin-bottom:24px">
+            <h2 style="color:#00776a;margin:0 0 6px">You're on the Family Membership waitlist</h2>
+            <p style="color:#555;margin:0">No payment has been taken.</p>
+          </div>
+          <p>Hi ${first},</p>
+          <p>Thank you for saving your family's spot. We'll contact you as soon as enrollment opens, with your plan ready to finish.</p>
+          ${summaryHtml}
+          <p>Questions? Just reply to this email, or call or text us at (856) 390-2347.</p>
+          <p style="margin-top:28px">With gratitude,<br/>The Kolabo Studios team</p>
+          <p style="color:#999;font-size:12px;margin-top:28px">You received this because you joined the Kolabo Family Membership waitlist at kolabostudios.com. Reply "remove" to be taken off the list.</p>
+        </div>`,
+    })
+    if (error) return { success: false, error: error.message }
+    return { success: true, id: sent?.id }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : String(err) }
+  }
+}

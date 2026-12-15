@@ -85,7 +85,7 @@ export function PlanBuilder({ allowDatePreview = false }: { allowDatePreview?: b
   const [serverCheck, setServerCheck] = useState<
     { state: "idle" | "loading" } | { state: "ok"; matches: boolean; quoteId: string | null } | { state: "error"; message: string }
   >({ state: "idle" })
-  const [wl, setWl] = useState({ fullName: "", email: "", phone: "", contactPreference: "email", contactConsent: false, marketingConsent: false, company: "" })
+  const [wl, setWl] = useState({ fullName: "", email: "", phone: "", contactPreference: "email", contactConsent: false, marketingConsent: false, smsConsent: false, company: "" })
   const [wlState, setWlState] = useState<{ state: "idle" | "sending" | "done" } | { state: "error"; message: string }>({ state: "idle" })
 
   useEffect(() => {
@@ -204,6 +204,7 @@ export function PlanBuilder({ allowDatePreview = false }: { allowDatePreview?: b
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...wl,
+          smsConsent: wl.smsConsent && !!wl.phone.trim(),
           members: d.members,
           settlementOptionId: quote.settlement.id,
           paymentMethod: quote.schedule.length > 1 ? d.paymentMethod : undefined,
@@ -660,9 +661,9 @@ export function PlanBuilder({ allowDatePreview = false }: { allowDatePreview?: b
 
               <div className="rounded-xl border-2 border-primary/30 bg-primary/5 p-4 mb-4">
                 <h3 className="font-semibold mb-1">Enrollment opens soon — save your family&apos;s spot</h3>
-                <p className="text-sm text-muted-foreground mb-3">No payment today. We&apos;ll contact you when enrollment opens, with this plan ready.</p>
+                <p className="text-sm text-muted-foreground mb-3">No payment today. We&apos;ll email you a confirmation now and contact you when enrollment opens, with this plan ready.</p>
                 {wlState.state === "done" ? (
-                  <p className="font-medium" role="status">You&apos;re on the list. We&apos;ll be in touch soon.</p>
+                  <p className="font-medium" role="status">You&apos;re on the list. Check your email for your confirmation.</p>
                 ) : (
                   <form onSubmit={joinWaitlist} className="grid sm:grid-cols-2 gap-3">
                     <label className="text-sm">Full name
@@ -688,6 +689,15 @@ export function PlanBuilder({ allowDatePreview = false }: { allowDatePreview?: b
                       <input type="checkbox" required className="mt-1" checked={wl.contactConsent} onChange={(e) => setWl({ ...wl, contactConsent: e.target.checked })} />
                       <span>Contact me about the Kolabo Family Membership and when enrollment opens.</span>
                     </label>
+                    {wl.phone.trim() && (
+                      <label className="text-sm sm:col-span-2 flex gap-2 items-start">
+                        <input type="checkbox" className="mt-1" checked={wl.smsConsent} onChange={(e) => setWl({ ...wl, smsConsent: e.target.checked })} />
+                        <span>
+                          Text me updates about my membership at this number (optional). Message frequency varies. Msg &amp; data rates may
+                          apply. Reply STOP to opt out, HELP for help.
+                        </span>
+                      </label>
+                    )}
                     <label className="text-sm sm:col-span-2 flex gap-2 items-start">
                       <input type="checkbox" className="mt-1" checked={wl.marketingConsent} onChange={(e) => setWl({ ...wl, marketingConsent: e.target.checked })} />
                       <span>Also send me Kolabo Studios news and offers (optional).</span>

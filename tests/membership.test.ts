@@ -19,6 +19,7 @@ import {
 } from "../lib/membership/quote"
 import { acceleratedPayoff, availableToReserve, releasedCredits } from "../lib/membership/credits"
 import { signQuote, verifyQuoteToken } from "../lib/membership/signing"
+import { customerChannels } from "../lib/membership/channels"
 
 const JAN = "2027-01-15"
 const q = (members: number, settlementOptionId: any = "6m", extra: object = {}) =>
@@ -337,5 +338,18 @@ describe("Payment gate", () => {
   })
   it("formats cents", () => {
     expect(formatCents(150000)).toBe("$1,500.00")
+  })
+})
+
+describe("Notifications — email now, SMS later", () => {
+  it("always emails a customer who gave an email", () => {
+    expect(customerChannels({ hasEmail: true, phone: null, smsConsent: false, smsEnabled: false })[0]).toEqual({ channel: "email", send: true })
+  })
+  it("never texts without a phone, without consent, or before SMS is enabled", () => {
+    const sms = (a: any) => customerChannels({ hasEmail: true, ...a }).find((c) => c.channel === "sms")!
+    expect(sms({ phone: null, smsConsent: true, smsEnabled: true })).toMatchObject({ send: false, reason: "no phone number" })
+    expect(sms({ phone: "8565550100", smsConsent: false, smsEnabled: true })).toMatchObject({ send: false, reason: "no SMS consent" })
+    expect(sms({ phone: "8565550100", smsConsent: true, smsEnabled: false })).toMatchObject({ send: false, reason: "SMS not enabled yet" })
+    expect(sms({ phone: "8565550100", smsConsent: true, smsEnabled: true })).toEqual({ channel: "sms", send: true })
   })
 })
