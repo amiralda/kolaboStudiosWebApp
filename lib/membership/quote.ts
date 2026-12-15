@@ -5,7 +5,8 @@
 // The same code runs in the browser (live preview) and on the server
 // (authoritative). The server result is the only one that may be signed.
 
-import type { MembershipConfig, SettlementOption, TierBand } from "./config"
+import type { MembershipConfig, SettlementOption, TierBand, CreditUse } from "./config"
+import { SERVICES, type ServiceKey } from "../booking-services"
 
 export class QuoteError extends Error {
   constructor(
@@ -13,10 +14,14 @@ export class QuoteError extends Error {
       | "members_below_min"
       | "members_custom_quote"
       | "unknown_settlement"
+      | "settlement_not_available"
       | "unknown_addon"
+      | "unknown_service"
+      | "service_excluded"
       | "deposit_below_min"
       | "deposit_above_total"
-      | "bad_quantity",
+      | "bad_quantity"
+      | "bad_date",
     message: string,
   ) {
     super(message)
@@ -24,13 +29,17 @@ export class QuoteError extends Error {
   }
 }
 
+export type PaymentMethod = "invoice" | "autopay"
+
 export type QuoteInput = {
   members: number
   settlementOptionId: SettlementOption["id"]
   addOns?: { key: string; quantity: number }[]
   /** Optional deposit the customer chooses (≥ minimum). Omit for the minimum. */
   depositCents?: number
-  /** Activation date (YYYY-MM-DD) used for due dates. Defaults to today (UTC). */
+  /** Decision #10: how installments are paid. Default "invoice". */
+  paymentMethod?: PaymentMethod
+  /** Enrollment date (YYYY-MM-DD). Server sets it; never trusted from a browser in production. */
   activationDate?: string
 }
 
@@ -52,15 +61,27 @@ export type ScheduleItem = {
   amountCents: number
 }
 
+export type SettlementAvailability = {
+  id: SettlementOption["id"]
+  label: string
+  settlementDiscountBps: number
+  paymentMonths: number
+  available: boolean
+}
+
 export type Quote = {
   configVersion: string
+  configDecided: boolean
   configApproved: boolean
   members: number
   familyCredits: number
   giftCredits: number
   totalIncludedCredits: number
+  creditPriceCents: number
   tier: { label: string; memberDiscountBps: number }
-  settlement: { id: SettlementOption["id"]; label: string; settlementDiscountBps: number }
+  settlement: { id: SettlementOption["id"]; label: string; settlementDiscountBps: number; paymentMonths: number }
+  settlementOptions: SettlementAvailability[]
+  paymentMethod: PaymentMethod
   core: {
     normalCents: number
     settlementDiscountCents: number
@@ -69,7 +90,7 @@ export type Quote = {
   addOnLines: QuoteLine[]
   addOnsNetCents: number
   memberDiscountTotalCents: number
-  /** Taxes / other charges: none modeled until tax treatment is approved. */
+  /** Taxes / other charges: none modeled until tax treatment is reviewed. */
   taxCents: number
   contractTotalCents: number
   minDepositCents: number
@@ -78,8 +99,14 @@ export type Quote = {
   schedule: ScheduleItem[]
   /** Savings vs. normal price: settlement discount + member discount. */
   totalSavingsCents: number
+  /** Decision #10: points projected if every installment is paid by auto-pay. */
+  projectedAutopayPoints: number
+  projectedAutopayCreditCents: number
   activationDate: string
+  /** Decision #6: Dec 31 of the plan year. */
   termEndDate: string
+  /** Calendar months left in the plan year, counting the enrollment month. */
+  monthsRemaining: number
 }
 
 /** Multiply cents by bps and round half up to the nearest cent (integers only). */
@@ -104,9 +131,13 @@ export function tierFor(config: MembershipConfig, members: number): TierBand {
 }
 
 function parseIsoDate(s: string): Date {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw new Error(`Invalid date: ${s}`)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw new QuoteError("bad_date", `Invalid date: ${s}`)
   const [y, m, d] = s.split("-").map(Number)
-  return new Date(Date.UTC(y, m - 1, d))
+  const dt = new Date(Date.UTC(y, m - 1, d))
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+    throw new QuoteError("bad_date", `Invalid date: ${s}`)
+  }
+  return dt
 }
 
 function toIsoDate(d: Date): string {
@@ -123,6 +154,43 @@ export function addMonths(iso: string, months: number): string {
   return toIsoDate(new Date(Date.UTC(y, m, Math.min(day, lastDay))))
 }
 
+/** Enrollment before the program start activates on the program start date. */
+export function effectiveActivationDate(config: MembershipConfig, requested: string): string {
+  parseIsoDate(requested)
+  return requested < config.programStartDate ? config.programStartDate : requested
+}
+
+/** Decision #13: calendar months left in the plan year, counting the enrollment month. */
+export function monthsRemainingInYear(activationDate: string): number {
+  const month = parseIsoDate(activationDate).getUTCMonth() + 1
+  return 13 - month
+}
+
+export function settlementAvailability(config: MembershipConfig, activationDate: string): SettlementAvailability[] {
+  const remaining = monthsRemainingInYear(activationDate)
+  return config.settlementOptions.map((o) => ({
+    id: o.id,
+    label: o.label,
+    settlementDiscountBps: o.settlementDiscountBps,
+    paymentMonths: o.paymentMonths,
+    available: o.paymentMonths <= remaining,
+  }))
+}
+
+/** Decision #10: 1 point per whole dollar of each auto-pay payment. */
+export function autopayPointsFor(config: MembershipConfig, paymentsCents: number[]): number {
+  return paymentsCents.reduce((s, c) => s + Math.floor(c / 100) * config.autopayPoints.pointsPerDollar, 0)
+}
+
+/** Decision #10: 100 points = $5 credit (whole redemptions only). */
+export function pointsToCreditCents(config: MembershipConfig, points: number): number {
+  return Math.floor(points / config.autopayPoints.pointsPerRedemption) * config.autopayPoints.redemptionValueCents
+}
+
+function todayIso(today: Date): string {
+  return toIsoDate(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate())))
+}
+
 export function buildQuote(input: QuoteInput, config: MembershipConfig, today = new Date()): Quote {
   const members = input.members
   if (!Number.isInteger(members) || members < config.minMembers) {
@@ -135,12 +203,25 @@ export function buildQuote(input: QuoteInput, config: MembershipConfig, today = 
   const settlement = config.settlementOptions.find((o) => o.id === input.settlementOptionId)
   if (!settlement) throw new QuoteError("unknown_settlement", "Unknown payment option.")
 
+  const activationDate = effectiveActivationDate(config, input.activationDate ?? todayIso(today))
+  const year = activationDate.slice(0, 4)
+  const termEndDate = `${year}-12-31`
+  const monthsRemaining = monthsRemainingInYear(activationDate)
+  const options = settlementAvailability(config, activationDate)
+  if (settlement.paymentMonths > monthsRemaining) {
+    throw new QuoteError(
+      "settlement_not_available",
+      `Plans end December 31. With ${monthsRemaining} month${monthsRemaining === 1 ? "" : "s"} left this year, payments can be spread over at most ${monthsRemaining} month${monthsRemaining === 1 ? "" : "s"}.`,
+    )
+  }
+
   const tier = tierFor(config, members)
   const familyCredits = members
   const giftCredits = config.giftCredits
+  const totalCredits = familyCredits + giftCredits
 
-  // Core plan: settlement discount applies here ONLY.
-  const normalCents = familyCredits * config.familyCreditPriceCents + giftCredits * config.giftCreditPriceCents
+  // Core plan: settlement discount applies here ONLY. Same price all year (no proration).
+  const normalCents = totalCredits * config.creditPriceCents
   const settlementDiscountCents = applyBps(normalCents, settlement.settlementDiscountBps)
   const coreNetCents = normalCents - settlementDiscountCents
 
@@ -176,9 +257,9 @@ export function buildQuote(input: QuoteInput, config: MembershipConfig, today = 
   const taxCents = 0
   const contractTotalCents = coreNetCents + addOnsNetCents + taxCents
 
-  // Deposit: confirmed rule ≥ 35%. Pay-in-full → 100%.
+  const installmentCount = settlement.paymentMonths - 1
   const minDepositCents =
-    settlement.installmentCount === 0 ? contractTotalCents : applyBpsCeil(contractTotalCents, config.minDepositBps)
+    installmentCount === 0 ? contractTotalCents : applyBpsCeil(contractTotalCents, config.minDepositBps)
   let depositCents = input.depositCents ?? minDepositCents
   if (!Number.isInteger(depositCents) || depositCents < minDepositCents) {
     throw new QuoteError("deposit_below_min", `The deposit must be at least ${minDepositCents} cents.`)
@@ -186,46 +267,45 @@ export function buildQuote(input: QuoteInput, config: MembershipConfig, today = 
   if (depositCents > contractTotalCents) {
     throw new QuoteError("deposit_above_total", "The deposit cannot exceed the contract total.")
   }
-  if (settlement.installmentCount === 0) depositCents = contractTotalCents
+  if (installmentCount === 0) depositCents = contractTotalCents
 
-  const activationDate = input.activationDate ?? toIsoDate(today)
-  parseIsoDate(activationDate)
-  const termEndDate = addMonths(activationDate, config.termMonths)
   const remainingCents = contractTotalCents - depositCents
-
   const schedule: ScheduleItem[] = [
-    {
-      seq: 0,
-      kind: settlement.installmentCount === 0 || remainingCents === 0 ? "full" : "deposit",
-      dueDate: activationDate,
-      amountCents: depositCents,
-    },
+    { seq: 0, kind: installmentCount === 0 || remainingCents === 0 ? "full" : "deposit", dueDate: activationDate, amountCents: depositCents },
   ]
   if (remainingCents > 0) {
-    const n = settlement.installmentCount
+    const n = installmentCount
     const base = Math.floor(remainingCents / n)
     const lastAdjust = remainingCents - base * n // final rounding adjustment to the cent
     for (let i = 1; i <= n; i++) {
-      // Spread installments evenly up to the settlement deadline.
-      const monthOffset = Math.round((i * settlement.settleWithinMonths) / n)
-      schedule.push({
-        seq: i,
-        kind: "installment",
-        dueDate: addMonths(activationDate, monthOffset),
-        amountCents: base + (i === n ? lastAdjust : 0),
-      })
+      // One installment per following month; the last lands in month
+      // (enrollment month + paymentMonths − 1) ≤ December (Decision #13).
+      schedule.push({ seq: i, kind: "installment", dueDate: addMonths(activationDate, i), amountCents: base + (i === n ? lastAdjust : 0) })
     }
   }
 
+  const paymentMethod: PaymentMethod = input.paymentMethod ?? "invoice"
+  const autopayPayments = paymentMethod === "autopay" ? schedule.filter((s) => s.kind === "installment").map((s) => s.amountCents) : []
+  const projectedAutopayPoints = autopayPointsFor(config, autopayPayments)
+
   return {
     configVersion: config.version,
+    configDecided: config.decided,
     configApproved: config.approved,
     members,
     familyCredits,
     giftCredits,
-    totalIncludedCredits: familyCredits + giftCredits,
+    totalIncludedCredits: totalCredits,
+    creditPriceCents: config.creditPriceCents,
     tier: { label: tier.label, memberDiscountBps: tier.memberDiscountBps },
-    settlement: { id: settlement.id, label: settlement.label, settlementDiscountBps: settlement.settlementDiscountBps },
+    settlement: {
+      id: settlement.id,
+      label: settlement.label,
+      settlementDiscountBps: settlement.settlementDiscountBps,
+      paymentMonths: settlement.paymentMonths,
+    },
+    settlementOptions: options,
+    paymentMethod,
     core: { normalCents, settlementDiscountCents, netCents: coreNetCents },
     addOnLines,
     addOnsNetCents,
@@ -237,9 +317,30 @@ export function buildQuote(input: QuoteInput, config: MembershipConfig, today = 
     remainingCents,
     schedule,
     totalSavingsCents: settlementDiscountCents + memberDiscountTotalCents,
+    projectedAutopayPoints,
+    projectedAutopayCreditCents: pointsToCreditCents(config, projectedAutopayPoints),
     activationDate,
     termEndDate,
+    monthsRemaining,
   }
+}
+
+/**
+ * Decision #2: booking a catalog service with one included credit.
+ * Standard → no fee. Premium → fee = catalog price − credit price.
+ * Excluded (weddings, seasonal promos) → cannot use a credit.
+ */
+export function creditRedemption(
+  config: MembershipConfig,
+  serviceKey: string,
+): { use: CreditUse; catalogCents: number; upgradeFeeCents: number } {
+  if (!(serviceKey in SERVICES)) throw new QuoteError("unknown_service", `Unknown service: ${serviceKey}`)
+  const key = serviceKey as ServiceKey
+  const use = config.creditUse[key]
+  const catalogCents = SERVICES[key].priceUsd * 100
+  if (use === "excluded") throw new QuoteError("service_excluded", `${SERVICES[key].name} cannot be booked with a membership session.`)
+  const upgradeFeeCents = use === "premium" ? Math.max(0, catalogCents - config.creditPriceCents) : 0
+  return { use, catalogCents, upgradeFeeCents }
 }
 
 /**
@@ -263,10 +364,34 @@ export function memberServicePrice(
   }
 }
 
+/**
+ * Decision #7 — cancellation settlement.
+ * Interpretation (needs Dany's confirmation): used sessions are charged at
+ * full catalog price against everything paid; the deposit is the minimum
+ * kept; whatever paid money is left is refunded. If used value exceeds what
+ * was paid, the shortfall is reported for staff — never auto-charged.
+ */
+export function cancellationSettlement(args: {
+  paidCents: number
+  depositPaidCents: number
+  usedSessionsCatalogCents: number
+}): { retainedCents: number; refundCents: number; uncoveredUsageCents: number } {
+  const { paidCents, depositPaidCents, usedSessionsCatalogCents } = args
+  for (const v of [paidCents, depositPaidCents, usedSessionsCatalogCents]) {
+    if (!Number.isInteger(v) || v < 0) throw new Error("cancellationSettlement requires non-negative integer cents")
+  }
+  const retainedCents = Math.min(paidCents, Math.max(depositPaidCents, usedSessionsCatalogCents))
+  return {
+    retainedCents,
+    refundCents: paidCents - retainedCents,
+    uncoveredUsageCents: Math.max(0, usedSessionsCatalogCents - paidCents),
+  }
+}
+
 /** Payment cannot be taken against an unapproved configuration. */
 export function assertPayable(config: MembershipConfig): void {
   if (!config.approved) {
-    throw new Error(`Membership config ${config.version} is not approved; payments are disabled.`)
+    throw new Error(`Membership config ${config.version} is not approved for payments.`)
   }
 }
 

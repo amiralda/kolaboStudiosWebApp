@@ -1,9 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
-import { PROVISIONAL_CONFIG } from "@/lib/membership/config"
+import { MEMBERSHIP_CONFIG } from "@/lib/membership/config"
 import { buildQuote, QuoteError } from "@/lib/membership/quote"
 import { signQuote } from "@/lib/membership/signing"
-import { isMembershipVisible } from "@/lib/membership/flags"
+import { allowsEnrollmentDatePreview, isMembershipVisible } from "@/lib/membership/flags"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 
 export const runtime = "nodejs"
@@ -12,17 +12,20 @@ export const dynamic = "force-dynamic"
 /**
  * POST /api/membership/quote — authoritative server-side quote.
  * Never trusts client amounts: the body carries only choices (household
- * size, payment option, add-on keys, optional deposit). Prices come from
- * the server config. No payment, no database write.
+ * size, payment option, payment method, add-on keys, optional deposit).
+ * Prices come from the server config; the enrollment date is the server's
+ * today (a preview date is accepted on staging only). No payment, no DB write.
  */
 const Body = z.object({
   members: z.number().int().min(1).max(50),
   settlementOptionId: z.enum(["full", "3m", "6m", "9m", "12m"]),
+  paymentMethod: z.enum(["invoice", "autopay"]).optional(),
   addOns: z
     .array(z.object({ key: z.string().max(80), quantity: z.number().int().min(1).max(20) }))
     .max(30)
     .optional(),
   depositCents: z.number().int().min(0).max(10_000_000).optional(),
+  previewEnrollmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 })
 
 export async function POST(req: NextRequest) {
@@ -44,18 +47,20 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const config = PROVISIONAL_CONFIG
-    const quote = buildQuote(parsed.data, config)
+    const config = MEMBERSHIP_CONFIG
+    const { previewEnrollmentDate, ...choices } = parsed.data
+    const activationDate = previewEnrollmentDate && allowsEnrollmentDatePreview() ? previewEnrollmentDate : undefined
+    const input = { ...choices, activationDate }
+    const quote = buildQuote(input, config)
     const secret = process.env.MEMBERSHIP_QUOTE_SECRET
     const signed = secret && secret.length >= 32
-      ? signQuote({ ...parsed.data, activationDate: quote.activationDate }, quote, secret, config.quoteTtlHours)
+      ? signQuote({ ...choices, activationDate: quote.activationDate }, quote, secret, config.quoteTtlHours)
       : null
     return NextResponse.json({
       quote,
       quoteToken: signed?.token ?? null,
       quoteId: signed?.payload.quoteId ?? null,
       expiresAt: signed?.payload.expiresAt ?? null,
-      provisional: !config.approved,
       paymentsEnabled: false,
     })
   } catch (err) {

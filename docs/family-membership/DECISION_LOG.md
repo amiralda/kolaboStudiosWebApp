@@ -39,3 +39,37 @@ Rule: neither agent changes a Confirmed rule, publishes unapproved pricing, char
 | D-O7 | — | Enrollment cap and calendar capacity reserved for members | Open | Dany | — |
 | D-O8 | — | Jan 1 fallback: information + waitlist page if paid gates not met | Open | Dany | — |
 | D-O9 | — | Tier basis: household size (current) vs plan value | Open | Dany | `tiers` |
+
+## Owner decisions of 2026-12-15 (config `2026-12-15-v1`)
+
+Relayed by Sarah's decision memo (13/13 closed). These replace the matching proposals above. `decided: true`; payments stay closed (`approved: false`) until final go-live approval and the professional terms review.
+
+| # | Decision | Status | In code |
+|---|----------|--------|---------|
+| 1 | $250 per session credit; credits = members + 2 gifts; 2–6 members, above 6 = custom quote | Confirmed | `creditPriceCents`, `maxSelfServiceMembers` |
+| 2 | Standard (1 credit): headshots, portrait, family, baptism, pet. Premium: 1 credit + upgrade fee = catalog − $250. Weddings and seasonal promos excluded | Confirmed | `creditUse`, `creditRedemption()` |
+| 3 | Same deliverables as a regular booking + priority booking + 1 free reschedule per session | Confirmed | `memberPerks` |
+| 4 | Member discount 15/20/25/30/35% by household size 2–6, for self or someone else | Confirmed | `tiers` |
+| 5 | Settlement ladder full −15% · 3 mo −10% · 6 mo −5% · 9 mo −2.5% · 12 mo 0%; deposit ≥ 35% | Confirmed | `settlementOptions`, `minDepositBps` |
+| 6 | Calendar-year term ending Dec 31; same annual price whenever you join (no proration) | Confirmed | `term`, `buildQuote()` |
+| 7 | Credits and gifts expire Dec 31; deposit non-refundable; on cancellation used sessions at catalog price against amounts paid, rest refunded | Confirmed (formula needs confirmation — see open items) | `cancellationSettlement()` |
+| 8 | Proportional unlock (35% deposit → 2 of 6) | Confirmed | `releasedCredits()` |
+| 9 | Name "Kolabo Family Membership", slogan unchanged | Confirmed | `name`, `slogan` |
+| 10 | Customer chooses invoice per installment or auto-pay; auto-pay earns 1 point/$1, 100 points = $5; points expire if not renewed | Confirmed | `autopayPoints`, `projectedAutopayPoints` |
+| 11 | Jan 1, 2027: page + plan builder + waitlist; paid enrollment only when every check passes | Confirmed | `/api/membership/waitlist`, migration 0005 |
+| 13 | Installment term never exceeds months remaining in the year (Oct → 3, Jul → 6), applied automatically | Confirmed | `monthsRemainingInYear()`, `settlementAvailability()` |
+
+### How Decision #13 is implemented (please confirm)
+
+An "N-month" plan spreads payments over **N calendar months counting the enrollment month**: deposit now + (N − 1) monthly payments. Example: join Oct 1 on 3 months → deposit Oct 1, payments Nov 1 and Dec 1, every session unlocked by Dec 1. This is the only reading that matches "October = max 3 months" and still ends by Dec 31. It changes the memo's 12-month example: a Jan 1 joiner pays the deposit + **11** monthly payments ($525 + 11 × ~$88.63), not 12 × $81.25 (12 would end Jan 1 of the next year).
+
+### Still open (not covered by the 13 decisions)
+
+| Item | Current default | Why it matters |
+|------|-----------------|----------------|
+| O-1 Which additional services get the member discount | Earlier proposal: portrait, family, couples, maternity, graduation, birthday, baptism, headshots, pet; not weddings/engagement/events/boudoir/corporate/real estate/sports/fashion/newborn; products not eligible except extra edits | Sets margin on extras |
+| O-2 Member discount on premium upgrade fees | No (Sarah's recommendation) | Margin on premium sessions |
+| O-3 Cancellation formula | Kept = max(deposit, used sessions at catalog price), capped at amount paid; refund = rest; usage above what was paid is flagged to staff, never auto-charged | Alternative reading keeps deposit **plus** used sessions |
+| O-4 Do auto-pay points count the deposit? | No — only installments charged automatically | Changes points by ~35% |
+| O-5 Late-year joiners | Dec joiners can only pay in full and get ~1 month to use all sessions at the full annual price | Customer-fairness and complaint risk; Dany chose not to close enrollment after Sep 30 — consider clear disclosure (built) or a later decision |
+| O-6 Last-month unlock | Final payment unlocks the last sessions; for a 12-month plan that is Dec 1 | Little time to book the last sessions in December |

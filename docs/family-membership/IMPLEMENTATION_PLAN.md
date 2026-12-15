@@ -6,6 +6,7 @@
 - Prepared by: Claude (technical implementation) · 2026-12-15
 - Branch: `claude/family-membership-staging` · decisions in [`DECISION_LOG.md`](./DECISION_LOG.md)
 - Status: **staging only.** Nothing is in production. No payment path exists in this branch.
+- **Update 2026-12-15 (afternoon):** Dany decided the 13 commercial terms. Config `2026-12-15-v1` implements them (see `DECISION_LOG.md`); payments stay closed. The waitlist (Decision #11) is built; migration 0005 is applied to staging.
 
 ---
 

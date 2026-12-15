@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
-import { isMembershipVisible } from "@/lib/membership/flags"
+import { allowsEnrollmentDatePreview, isMembershipVisible } from "@/lib/membership/flags"
 import { PlanBuilder } from "@/components/membership/plan-builder"
 
 export const dynamic = "force-dynamic"
@@ -19,7 +19,7 @@ export default function FamilyMembershipPage() {
   return (
     <main className="pt-20 min-h-screen bg-gray-50">
       <div className="bg-amber-100 border-b border-amber-300 text-amber-900 text-sm px-4 py-2 text-center">
-        Staging preview — prices, discounts and terms are illustrative and not yet approved. No payment can be taken on this page.
+        Staging preview — terms decided Dec 15, 2026; final legal review and launch approval pending. No payment can be taken on this page.
       </div>
       <section className="bg-white border-b py-6 sm:py-12 px-4 text-center">
         <div className="max-w-2xl mx-auto">
@@ -36,7 +36,7 @@ export default function FamilyMembershipPage() {
         </div>
       </section>
       <section className="py-6 sm:py-10 px-4">
-        <PlanBuilder />
+        <PlanBuilder allowDatePreview={allowsEnrollmentDatePreview()} />
       </section>
     </main>
   )

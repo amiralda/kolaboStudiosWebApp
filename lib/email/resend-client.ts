@@ -816,3 +816,45 @@ export async function sendAdminSetupEmail(data: {
     return { success: false, error: "Failed to send admin setup email" }
   }
 }
+
+/** Kolabo Family Membership — a new waitlist sign-up (admin copy only). */
+export async function sendMembershipWaitlistNotification(data: {
+  fullName: string
+  email: string
+  phone?: string
+  contactPreference: string
+  members: number
+  settlementOption?: string
+  paymentMethod?: string
+  marketingConsent: boolean
+}) {
+  try {
+    if (!resend || !process.env.RESEND_API_KEY) {
+      console.log("📧 Membership waitlist notification would be sent")
+      return { success: true, message: "Email skipped - no API key configured" }
+    }
+    const rows: [string, string][] = [
+      ["Name", data.fullName],
+      ["Email", data.email],
+      ["Phone", data.phone || "—"],
+      ["Contact by", data.contactPreference],
+      ["Family members", String(data.members)],
+      ["Payment option", data.settlementOption || "—"],
+      ["Payment method", data.paymentMethod || "—"],
+      ["Marketing consent", data.marketingConsent ? "Yes" : "No"],
+    ]
+    const html = `<h2>New Kolabo Family Membership waitlist sign-up</h2><table cellpadding="6">${rows
+      .map(([k, v]) => `<tr><td><strong>${escapeHtml(k)}</strong></td><td>${escapeHtml(v)}</td></tr>`)
+      .join("")}</table>`
+    const { error } = await resend.emails.send({
+      from: "Kolabo Studios <noreply@kolabostudios.com>",
+      to: [ADMIN_EMAIL],
+      subject: `👨‍👩‍👧 Family Membership waitlist: ${escapeHtml(data.fullName)} (${data.members} members)`,
+      html,
+    })
+    if (error) return { success: false, error: error.message }
+    return { success: true }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : String(err) }
+  }
+}

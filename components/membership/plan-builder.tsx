@@ -1,32 +1,46 @@
 "use client"
 
-// Kolabo Family Membership — plan builder (staging).
+// Kolabo Family Membership — plan builder.
 //
 // Engineered Touch: the customer builds the plan instead of reading about it.
-//   1. My family      — first touch in the opening screen: the +/- control
-//                       instantly redraws their sessions and benefit.
-//   2. My memories    — self-investment: they place occasions on their year.
+//   1. My family      — first touch: the +/- control redraws sessions and benefit.
+//   2. My memories    — self-investment: they choose a session type and month for
+//                       each family session; premium upgrade fees show right there.
 //   3. My generosity  — personalization: the two gifts carry names they type.
-//   4. My plan        — control: add-ons, payment speed and deposit move the
-//                       live quote immediately.
-//   Take-home bridge  — the draft is saved on this device so returning feels
-//                       like finishing, not starting.
+//   4. My plan        — control: payment speed, payment method, deposit, extras.
+//   Take-home bridge  — the draft is saved on this device; the waitlist keeps
+//                       their spot until enrollment opens.
 //
-// Honest-use rules: no preselected paid add-ons, no countdowns, no fake
-// scarcity; preferred dates are labeled as preferences, not bookings.
-// The browser quote is a preview — the server recomputes it (Review step).
+// Honest-use rules: no preselected paid extras, no countdowns, no fake
+// scarcity; month choices are preferences, not bookings; the Dec 31 end
+// date and "same price all year" are stated before the price.
+// The browser quote is a preview — the server recomputes it.
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { OCCASIONS, PROVISIONAL_CONFIG as C, type SettlementOption } from "@/lib/membership/config"
-import { buildQuote, formatCents, QuoteError, type Quote } from "@/lib/membership/quote"
+import { MEMBERSHIP_CONFIG as C, type SettlementOption } from "@/lib/membership/config"
+import { SERVICES, type ServiceKey } from "@/lib/booking-services"
+import { buildQuote, formatCents, QuoteError, type PaymentMethod, type Quote } from "@/lib/membership/quote"
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const STEPS = ["My family", "My memories", "My generosity", "My plan", "Review"] as const
-const DRAFT_KEY = "kolabo-family-membership-draft-v1"
+const DRAFT_KEY = "kolabo-family-membership-draft-v2"
 
-type Memory = { displayName: string; occasion: string; month: number | null }
+/** Session types a credit can cover (Decision #2), standard first. */
+const SESSION_TYPES = (Object.keys(C.creditUse) as ServiceKey[])
+  .filter((k) => C.creditUse[k] !== "excluded")
+  .map((k) => ({
+    key: k,
+    name: SERVICES[k].name,
+    use: C.creditUse[k],
+    feeCents: C.creditUse[k] === "premium" ? Math.max(0, SERVICES[k].priceUsd * 100 - C.creditPriceCents) : 0,
+  }))
+  .sort((a, b) => (a.use === b.use ? a.feeCents - b.feeCents || a.name.localeCompare(b.name) : a.use === "standard" ? -1 : 1))
+  // engagement4/5 share a name: keep the lower fee only
+  .filter((t, i, all) => all.findIndex((x) => x.name === t.name) === i)
+
+type Memory = { displayName: string; sessionKey: string; month: number | null }
 type Gift = { recipient: string; message: string }
 type Draft = {
   step: number
@@ -35,10 +49,12 @@ type Draft = {
   gifts: Gift[]
   addOns: Record<string, number>
   settlementOptionId: SettlementOption["id"]
+  paymentMethod: PaymentMethod
   depositCents: number | null
+  previewMonth: number | null // staging only
 }
 
-const emptyMemory = (): Memory => ({ displayName: "", occasion: "", month: null })
+const emptyMemory = (): Memory => ({ displayName: "", sessionKey: "", month: null })
 
 const initialDraft: Draft = {
   step: 0,
@@ -50,28 +66,35 @@ const initialDraft: Draft = {
   ],
   addOns: {},
   settlementOptionId: "6m",
+  paymentMethod: "invoice",
   depositCents: null,
+  previewMonth: null,
 }
 
 function pct(bps: number) {
   return `${bps / 100}%`
 }
 
-export function PlanBuilder() {
+function todayIso() {
+  return new Date().toISOString().slice(0, 10)
+}
+
+export function PlanBuilder({ allowDatePreview = false }: { allowDatePreview?: boolean }) {
   const [d, setD] = useState<Draft>(initialDraft)
   const [restored, setRestored] = useState(false)
   const [serverCheck, setServerCheck] = useState<
     { state: "idle" | "loading" } | { state: "ok"; matches: boolean; quoteId: string | null } | { state: "error"; message: string }
   >({ state: "idle" })
+  const [wl, setWl] = useState({ fullName: "", email: "", phone: "", contactPreference: "email", contactConsent: false, marketingConsent: false, company: "" })
+  const [wlState, setWlState] = useState<{ state: "idle" | "sending" | "done" } | { state: "error"; message: string }>({ state: "idle" })
 
-  // Take-home bridge: restore a saved draft on this device.
   useEffect(() => {
     try {
       const raw = localStorage.getItem(DRAFT_KEY)
       if (raw) {
         const saved = JSON.parse(raw) as Draft
         if (saved && typeof saved.members === "number") {
-          setD({ ...initialDraft, ...saved })
+          setD({ ...initialDraft, ...saved, members: Math.min(Math.max(saved.members, C.minMembers), C.maxSelfServiceMembers) })
           setRestored(true)
         }
       }
@@ -88,26 +111,38 @@ export function PlanBuilder() {
     }
   }, [d])
 
+  // Enrollment date: today (activates Jan 1, 2027 if earlier). Staging can preview a month of 2027.
+  const enrollmentDate =
+    allowDatePreview && d.previewMonth != null ? `2027-${String(d.previewMonth + 1).padStart(2, "0")}-01` : todayIso()
+
   const addOnInput = useMemo(
     () => Object.entries(d.addOns).filter(([, q]) => q > 0).map(([key, quantity]) => ({ key, quantity })),
     [d.addOns],
   )
 
+  const quoteFor = (settlementOptionId: SettlementOption["id"], depositCents?: number) =>
+    buildQuote(
+      { members: d.members, settlementOptionId, addOns: addOnInput, paymentMethod: d.paymentMethod, activationDate: enrollmentDate, depositCents },
+      C,
+    )
+
   const result = useMemo((): { quote: Quote; error: null } | { quote: null; error: string } => {
     try {
-      const base = buildQuote({ members: d.members, settlementOptionId: d.settlementOptionId, addOns: addOnInput }, C)
+      let id = d.settlementOptionId
+      // If the chosen option is not available this late in the year, fall back to the longest allowed.
+      const avail = quoteFor("full").settlementOptions.filter((o) => o.available)
+      if (!avail.some((o) => o.id === id)) id = avail[avail.length - 1].id
+      const base = quoteFor(id)
       const dep =
         d.depositCents != null && d.depositCents >= base.minDepositCents && d.depositCents <= base.contractTotalCents
           ? d.depositCents
           : undefined
-      return {
-        quote: dep ? buildQuote({ members: d.members, settlementOptionId: d.settlementOptionId, addOns: addOnInput, depositCents: dep }, C) : base,
-        error: null,
-      }
+      return { quote: dep ? quoteFor(id, dep) : base, error: null }
     } catch (e) {
       return { quote: null, error: e instanceof QuoteError ? e.message : "Unable to calculate." }
     }
-  }, [d.members, d.settlementOptionId, addOnInput, d.depositCents])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d.members, d.settlementOptionId, d.paymentMethod, addOnInput, d.depositCents, enrollmentDate])
 
   const quote = result.quote
 
@@ -136,9 +171,11 @@ export function PlanBuilder() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           members: d.members,
-          settlementOptionId: d.settlementOptionId,
+          settlementOptionId: quote.settlement.id,
+          paymentMethod: d.paymentMethod,
           addOns: addOnInput,
           depositCents: quote.depositCents,
+          previewEnrollmentDate: allowDatePreview && d.previewMonth != null ? enrollmentDate : undefined,
         }),
       })
       const json = await res.json()
@@ -149,11 +186,40 @@ export function PlanBuilder() {
       const s = json.quote as Quote
       setServerCheck({
         state: "ok",
-        matches: s.contractTotalCents === quote.contractTotalCents && s.depositCents === quote.depositCents,
+        matches: s.contractTotalCents === quote.contractTotalCents && s.depositCents === quote.depositCents && s.schedule.length === quote.schedule.length,
         quoteId: json.quoteId,
       })
     } catch {
       setServerCheck({ state: "error", message: "Network error" })
+    }
+  }
+
+  async function joinWaitlist(e: React.FormEvent) {
+    e.preventDefault()
+    if (!quote) return
+    setWlState({ state: "sending" })
+    try {
+      const res = await fetch("/api/membership/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...wl,
+          members: d.members,
+          settlementOptionId: quote.settlement.id,
+          paymentMethod: quote.schedule.length > 1 ? d.paymentMethod : undefined,
+          plannedOccasions: d.memories
+            .filter((m) => m.sessionKey)
+            .map((m) => ({ occasion: SERVICES[m.sessionKey as ServiceKey]?.name ?? "", month: m.month })),
+        }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setWlState({ state: "error", message: json.error ?? "Could not join the waitlist." })
+        return
+      }
+      setWlState({ state: "done" })
+    } catch {
+      setWlState({ state: "error", message: "Network error. Please try again." })
     }
   }
 
@@ -169,8 +235,7 @@ export function PlanBuilder() {
     ? `https://wa.me/${whatsapp.replace(/[^\d]/g, "")}?text=${encodeURIComponent("Hi Kolabo Studios! I have a question about the Family Membership.")}`
     : "/contact"
 
-  const eligibleServices = C.addOns.filter((a) => a.kind === "service")
-  const products = C.addOns.filter((a) => a.kind === "product")
+  const upgradeTotal = d.memories.reduce((s, m) => s + (SESSION_TYPES.find((t) => t.key === m.sessionKey)?.feeCents ?? 0), 0)
 
   return (
     <div className="max-w-6xl mx-auto grid gap-8 lg:grid-cols-[1fr_360px]">
@@ -181,6 +246,23 @@ export function PlanBuilder() {
             <button type="button" onClick={resetDraft} className="underline text-muted-foreground">
               Start over
             </button>
+          </div>
+        )}
+
+        {allowDatePreview && (
+          <div className="mb-4 rounded-lg border border-dashed border-amber-400 bg-amber-50 p-3 text-sm flex flex-wrap items-center gap-3">
+            <label htmlFor="preview-month" className="font-medium">Staging only — preview enrolling in:</label>
+            <select
+              id="preview-month"
+              className="rounded-md border px-2 py-1"
+              value={d.previewMonth ?? ""}
+              onChange={(e) => update({ previewMonth: e.target.value === "" ? null : Number(e.target.value), depositCents: null })}
+            >
+              <option value="">Today (activates Jan 1, 2027)</option>
+              {MONTHS.map((m, i) => (
+                <option key={m} value={i}>{m} 1, 2027</option>
+              ))}
+            </select>
           </div>
         )}
 
@@ -238,11 +320,16 @@ export function PlanBuilder() {
                   plus {pct(quote.tier.memberDiscountBps)} off eligible additional services.
                 </p>
               )}
-              <p className="text-xs text-muted-foreground mt-2">
-                Larger household? <Link href="/contact" className="underline">Ask us for a custom plan.</Link>
+              <ul className="text-sm text-muted-foreground mt-3 space-y-1">
+                <li>✓ Priority booking for members</li>
+                <li>✓ {C.memberPerks.freeReschedulesPerSession} free reschedule per session</li>
+                <li>✓ The same photography service as our regular sessions</li>
+              </ul>
+              <p className="text-xs text-muted-foreground mt-3">
+                More than {C.maxSelfServiceMembers} people? <Link href="/contact" className="underline">Ask us for a custom plan.</Link>
               </p>
               <h3 className="font-semibold mt-8 mb-2">Want to make it yours? (optional)</h3>
-              <p className="text-sm text-muted-foreground mb-3">A first name or nickname is enough. We never need birth dates to quote.</p>
+              <p className="text-sm text-muted-foreground mb-3">A first name or nickname is enough. We never need birth dates.</p>
               <div className="grid sm:grid-cols-2 gap-3">
                 {d.memories.map((m, i) => (
                   <label key={i} className="text-sm">
@@ -267,29 +354,40 @@ export function PlanBuilder() {
           {d.step === 1 && (
             <section aria-labelledby="s-memories">
               <h2 id="s-memories" className="text-2xl font-sora font-bold mb-2">Plan your year of memories</h2>
-              <p className="text-muted-foreground mb-6">
-                Choose an occasion and a preferred month for each family session. These are preferences to help us plan —
-                your actual date is confirmed when you book, based on availability.
+              <p className="text-muted-foreground mb-2">
+                Choose a session and a preferred month for each family session. These are preferences to help us plan —
+                your date is confirmed when you book.
+              </p>
+              <p className="text-sm text-muted-foreground mb-6">
+                Headshots, portrait, family, baptism and pet sessions are fully included. Other sessions use one membership
+                session plus an upgrade fee (the difference in price). Weddings are not included.
               </p>
               <div className="space-y-3">
                 {d.memories.map((m, i) => (
-                  <div key={i} className="grid sm:grid-cols-[1fr_1fr_140px] gap-2 items-center">
+                  <div key={i} className="grid sm:grid-cols-[1fr_1.4fr_120px] gap-2 items-center">
                     <span className="font-medium">{m.displayName || `Family session ${i + 1}`}</span>
                     <label>
-                      <span className="sr-only">Occasion for session {i + 1}</span>
+                      <span className="sr-only">Session type for session {i + 1}</span>
                       <select
                         className="w-full rounded-md border px-3 py-2"
-                        value={m.occasion}
+                        value={m.sessionKey}
                         onChange={(e) => {
                           const memories = [...d.memories]
-                          memories[i] = { ...m, occasion: e.target.value }
+                          memories[i] = { ...m, sessionKey: e.target.value }
                           update({ memories })
                         }}
                       >
-                        <option value="">Choose an occasion</option>
-                        {OCCASIONS.map((o) => (
-                          <option key={o}>{o}</option>
-                        ))}
+                        <option value="">Choose a session</option>
+                        <optgroup label="Included">
+                          {SESSION_TYPES.filter((t) => t.use === "standard").map((t) => (
+                            <option key={t.key} value={t.key}>{t.name}</option>
+                          ))}
+                        </optgroup>
+                        <optgroup label="Included + upgrade fee">
+                          {SESSION_TYPES.filter((t) => t.use === "premium").map((t) => (
+                            <option key={t.key} value={t.key}>{t.name} (+{formatCents(t.feeCents)})</option>
+                          ))}
+                        </optgroup>
                       </select>
                     </label>
                     <label>
@@ -312,6 +410,9 @@ export function PlanBuilder() {
                   </div>
                 ))}
               </div>
+              {upgradeTotal > 0 && (
+                <p className="text-sm mt-3">Upgrade fees for the sessions you chose: <strong>{formatCents(upgradeTotal)}</strong>, paid when you book each one.</p>
+              )}
               <h3 className="font-semibold mt-8 mb-3">Your year at a glance</h3>
               <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-12 gap-1">
                 {MONTHS.map((mo, idx) => {
@@ -320,8 +421,8 @@ export function PlanBuilder() {
                     <div key={mo} className={`rounded-md border p-2 min-h-[72px] text-xs ${here.length ? "bg-primary/10 border-primary/40" : "bg-gray-50"}`}>
                       <div className="font-semibold mb-1">{mo}</div>
                       {here.map((m, k) => (
-                        <div key={k} className="truncate" title={`${m.displayName || "Family"} — ${m.occasion || "session"}`}>
-                          {m.occasion || "Session"}
+                        <div key={k} className="truncate" title={m.displayName || "Family"}>
+                          {SERVICES[m.sessionKey as ServiceKey]?.name ?? "Session"}
                         </div>
                       ))}
                     </div>
@@ -335,8 +436,7 @@ export function PlanBuilder() {
             <section aria-labelledby="s-gifts">
               <h2 id="s-gifts" className="text-2xl font-sora font-bold mb-2">Two sessions to share with people you love</h2>
               <p className="text-muted-foreground mb-6">
-                Your membership includes two standard photography sessions to gift. Add a name and a note now, or decide
-                later from your member dashboard.
+                Your membership includes two photography sessions to gift. Add a name and a note now, or decide later.
               </p>
               <div className="grid sm:grid-cols-2 gap-4">
                 {d.gifts.map((g, i) => (
@@ -374,46 +474,61 @@ export function PlanBuilder() {
                 ))}
               </div>
               <p className="text-xs text-muted-foreground mt-4">
-                Gift sessions are standard photography sessions, not cash or gift cards. Eligibility, claiming and
-                validity terms will be shown before checkout.
+                Gift sessions are photography sessions, not cash or gift cards. Like all membership sessions, they must be
+                used by December 31.
               </p>
             </section>
           )}
 
-          {d.step === 3 && (
+          {d.step === 3 && quote && (
             <section aria-labelledby="s-plan">
               <h2 id="s-plan" className="text-2xl font-sora font-bold mb-2">Choose how you pay</h2>
               <p className="text-muted-foreground mb-4">
-                Start with a deposit of at least {pct(C.minDepositBps)}. The sooner you settle, the more you save on your membership.
+                Every membership runs to December 31 and costs the same whenever you join. Start with a deposit of at
+                least {pct(C.minDepositBps)}; the sooner you finish paying, the more you save.
               </p>
+              {quote.monthsRemaining < 12 && (
+                <p className="text-sm rounded-md bg-gray-50 border p-3 mb-4">
+                  Joining {MONTHS[Number(quote.activationDate.slice(5, 7)) - 1]} {quote.activationDate.slice(0, 4)}, payments can be
+                  spread over up to {quote.monthsRemaining} month{quote.monthsRemaining === 1 ? "" : "s"}, so every session is
+                  unlocked before your plan ends on December 31.
+                </p>
+              )}
               <fieldset className="grid sm:grid-cols-2 gap-3 mb-6">
                 <legend className="sr-only">Payment option</legend>
-                {C.settlementOptions.map((o) => {
+                {quote.settlementOptions.map((o) => {
                   let preview: Quote | null = null
-                  try {
-                    preview = buildQuote({ members: d.members, settlementOptionId: o.id, addOns: addOnInput }, C)
-                  } catch {
-                    preview = null
+                  if (o.available) {
+                    try {
+                      preview = quoteFor(o.id)
+                    } catch {
+                      preview = null
+                    }
                   }
-                  const selected = d.settlementOptionId === o.id
+                  const selected = quote.settlement.id === o.id
                   return (
-                    <label key={o.id} className={`cursor-pointer rounded-xl border-2 p-4 ${selected ? "border-primary bg-primary/5" : "border-gray-200"}`}>
+                    <label
+                      key={o.id}
+                      className={`rounded-xl border-2 p-4 ${o.available ? "cursor-pointer" : "opacity-50 cursor-not-allowed"} ${selected ? "border-primary bg-primary/5" : "border-gray-200"}`}
+                    >
                       <input
                         type="radio"
                         name="settlement"
                         className="sr-only"
                         checked={selected}
+                        disabled={!o.available}
                         onChange={() => update({ settlementOptionId: o.id, depositCents: null })}
                       />
                       <div className="font-semibold">{o.label}</div>
                       <div className="text-sm text-muted-foreground">
-                        {o.settlementDiscountBps > 0 ? `Save ${pct(o.settlementDiscountBps)} on your membership` : "Normal membership price"}
+                        {o.settlementDiscountBps > 0 ? `Save ${pct(o.settlementDiscountBps)} on your membership` : "Regular membership price"}
                       </div>
+                      {!o.available && <div className="text-xs mt-1">Not available — not enough months left this year</div>}
                       {preview && (
                         <div className="text-sm mt-1">
-                          {o.installmentCount === 0
+                          {o.paymentMonths === 1
                             ? `${formatCents(preview.contractTotalCents)} today`
-                            : `${formatCents(preview.minDepositCents)} deposit, then ${o.installmentCount} payments`}
+                            : `${formatCents(preview.minDepositCents)} deposit, then ${o.paymentMonths - 1} monthly payments`}
                         </div>
                       )}
                     </label>
@@ -421,37 +536,57 @@ export function PlanBuilder() {
                 })}
               </fieldset>
 
-              {quote && quote.schedule.length > 1 && (
-                <div className="mb-8">
-                  <label htmlFor="deposit" className="font-semibold block mb-1">
-                    Your deposit: {formatCents(quote.depositCents)}
-                  </label>
-                  <p className="text-sm text-muted-foreground mb-2">A larger deposit lowers each remaining payment.</p>
-                  <input
-                    id="deposit"
-                    type="range"
-                    className="w-full accent-[#00C6AE]"
-                    min={quote.minDepositCents}
-                    max={quote.contractTotalCents}
-                    step={100}
-                    value={quote.depositCents}
-                    onChange={(e) => update({ depositCents: Number(e.target.value) })}
-                  />
-                  <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>Minimum {formatCents(quote.minDepositCents)}</span>
-                    <span>Full {formatCents(quote.contractTotalCents)}</span>
+              {quote.schedule.length > 1 && (
+                <>
+                  <fieldset className="mb-6">
+                    <legend className="font-semibold mb-2">How would you like to pay your monthly payments?</legend>
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      {(["invoice", "autopay"] as const).map((m) => (
+                        <label key={m} className={`cursor-pointer rounded-xl border-2 p-4 ${d.paymentMethod === m ? "border-primary bg-primary/5" : "border-gray-200"}`}>
+                          <input type="radio" name="method" className="sr-only" checked={d.paymentMethod === m} onChange={() => update({ paymentMethod: m })} />
+                          <div className="font-semibold">{m === "invoice" ? "Pay each invoice" : "Auto-pay with your card"}</div>
+                          <div className="text-sm text-muted-foreground">
+                            {m === "invoice"
+                              ? "We email a secure invoice before each due date."
+                              : `Earn 1 point per $1 paid automatically. ${C.autopayPoints.pointsPerRedemption} points = ${formatCents(C.autopayPoints.redemptionValueCents)} toward extra services or next year's plan.`}
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <div className="mb-8">
+                    <label htmlFor="deposit" className="font-semibold block mb-1">
+                      Your deposit: {formatCents(quote.depositCents)}
+                    </label>
+                    <p className="text-sm text-muted-foreground mb-2">A larger deposit lowers each monthly payment. The deposit is non-refundable.</p>
+                    <input
+                      id="deposit"
+                      type="range"
+                      className="w-full accent-[#00C6AE]"
+                      min={quote.minDepositCents}
+                      max={quote.contractTotalCents}
+                      step={100}
+                      value={quote.depositCents}
+                      onChange={(e) => update({ depositCents: Number(e.target.value) })}
+                    />
+                    <div className="flex justify-between text-xs text-muted-foreground">
+                      <span>Minimum {formatCents(quote.minDepositCents)}</span>
+                      <span>Full {formatCents(quote.contractTotalCents)}</span>
+                    </div>
                   </div>
-                </div>
+                </>
               )}
 
               <h3 className="font-semibold mb-1">Add more to your year (optional)</h3>
               <p className="text-sm text-muted-foreground mb-3">
-                Nothing is pre-selected. Member pricing is shown where your benefit applies. You can also add these later.
+                Nothing is pre-selected. Member pricing is shown where your benefit applies. You can also add these later,
+                for yourself or for someone you love.
               </p>
               <div className="space-y-2">
-                {[...eligibleServices, ...products].map((a) => {
+                {C.addOns.map((a) => {
                   const qty = d.addOns[a.key] ?? 0
-                  const memberPrice = quote && a.memberDiscountEligible
+                  const memberPrice = a.memberDiscountEligible
                     ? a.priceCents - Math.floor((a.priceCents * quote.tier.memberDiscountBps + 5000) / 10000)
                     : a.priceCents
                   return (
@@ -464,7 +599,7 @@ export function PlanBuilder() {
                               <s>{formatCents(a.priceCents)}</s> <span className="text-primary font-semibold">{formatCents(memberPrice)} member price</span>
                             </>
                           ) : (
-                            <>{formatCents(a.priceCents)} · not eligible for member discount</>
+                            <>{formatCents(a.priceCents)} · no member discount</>
                           )}
                         </div>
                       </div>
@@ -486,10 +621,20 @@ export function PlanBuilder() {
             <section aria-labelledby="s-review">
               <h2 id="s-review" className="text-2xl font-sora font-bold mb-4">Your family plan</h2>
               <ul className="text-sm space-y-1 mb-4">
-                <li>{quote.familyCredits} family sessions{d.memories.some((m) => m.occasion) ? ": " + d.memories.filter((m) => m.occasion).map((m) => `${m.occasion}${m.month != null ? ` (${MONTHS[m.month]})` : ""}`).join(", ") : ""}</li>
+                <li>
+                  {quote.familyCredits} family sessions
+                  {d.memories.some((m) => m.sessionKey)
+                    ? ": " + d.memories.filter((m) => m.sessionKey).map((m) => `${SERVICES[m.sessionKey as ServiceKey].name}${m.month != null ? ` (${MONTHS[m.month]})` : ""}`).join(", ")
+                    : ""}
+                </li>
                 <li>{quote.giftCredits} gift sessions{d.gifts.some((g) => g.recipient) ? ` for ${d.gifts.map((g) => g.recipient).filter(Boolean).join(" and ")}` : ""}</li>
                 <li>{pct(quote.tier.memberDiscountBps)} member discount on eligible additional services</li>
-                <li>Membership term: {quote.activationDate} to {quote.termEndDate} (12 months from activation — proposed)</li>
+                <li>Priority booking and {C.memberPerks.freeReschedulesPerSession} free reschedule per session</li>
+                <li>Membership: {quote.activationDate} to {quote.termEndDate}. Unused sessions end on December 31.</li>
+                {upgradeTotal > 0 && <li>Upgrade fees for the sessions you chose: {formatCents(upgradeTotal)}, paid when you book</li>}
+                {quote.projectedAutopayPoints > 0 && (
+                  <li>Auto-pay points: about {quote.projectedAutopayPoints} points ({formatCents(quote.projectedAutopayCreditCents)} credit)</li>
+                )}
               </ul>
               <h3 className="font-semibold mb-2">Payment schedule</h3>
               <table className="w-full text-sm mb-4">
@@ -500,33 +645,75 @@ export function PlanBuilder() {
                   {quote.schedule.map((s) => (
                     <tr key={s.seq} className="border-t">
                       <td className="py-1">{s.dueDate}</td>
-                      <td>{s.kind === "installment" ? `Installment ${s.seq}` : s.kind === "full" ? "Payment in full" : "Deposit"}</td>
+                      <td>{s.kind === "installment" ? `Payment ${s.seq}` : s.kind === "full" ? "Payment in full" : "Deposit (non-refundable)"}</td>
                       <td className="text-right">{formatCents(s.amountCents)}</td>
                     </tr>
                   ))}
                   <tr className="border-t font-semibold"><td className="py-1" colSpan={2}>Total</td><td className="text-right">{formatCents(quote.contractTotalCents)}</td></tr>
                 </tbody>
               </table>
-              <div className="rounded-lg bg-gray-50 p-3 text-xs text-muted-foreground mb-4">
-                Still to be finalized before enrollment opens: session inclusions and deliverables, gift claiming and validity,
-                rescheduling and cancellation, missed payments, unused sessions, renewal, and taxes. You will review and accept
-                these terms before paying.
+              <p className="text-xs text-muted-foreground mb-4">
+                Your sessions unlock as you pay: the deposit unlocks the first ones, and every session is unlocked once
+                your last payment clears. If you cancel, sessions already used are charged at the regular price against
+                what you paid, the deposit is kept, and the rest is refunded. Full terms will be shown before enrollment.
+              </p>
+
+              <div className="rounded-xl border-2 border-primary/30 bg-primary/5 p-4 mb-4">
+                <h3 className="font-semibold mb-1">Enrollment opens soon — save your family&apos;s spot</h3>
+                <p className="text-sm text-muted-foreground mb-3">No payment today. We&apos;ll contact you when enrollment opens, with this plan ready.</p>
+                {wlState.state === "done" ? (
+                  <p className="font-medium" role="status">You&apos;re on the list. We&apos;ll be in touch soon.</p>
+                ) : (
+                  <form onSubmit={joinWaitlist} className="grid sm:grid-cols-2 gap-3">
+                    <label className="text-sm">Full name
+                      <input required maxLength={100} className="mt-1 w-full rounded-md border px-3 py-2" value={wl.fullName} onChange={(e) => setWl({ ...wl, fullName: e.target.value })} />
+                    </label>
+                    <label className="text-sm">Email
+                      <input required type="email" maxLength={254} className="mt-1 w-full rounded-md border px-3 py-2" value={wl.email} onChange={(e) => setWl({ ...wl, email: e.target.value })} />
+                    </label>
+                    <label className="text-sm">Phone (optional)
+                      <input type="tel" maxLength={20} className="mt-1 w-full rounded-md border px-3 py-2" value={wl.phone} onChange={(e) => setWl({ ...wl, phone: e.target.value })} />
+                    </label>
+                    <label className="text-sm">Best way to reach you
+                      <select className="mt-1 w-full rounded-md border px-3 py-2" value={wl.contactPreference} onChange={(e) => setWl({ ...wl, contactPreference: e.target.value })}>
+                        <option value="email">Email</option>
+                        <option value="sms">Text message</option>
+                        <option value="whatsapp">WhatsApp</option>
+                      </select>
+                    </label>
+                    <div aria-hidden="true" style={{ display: "none" }}>
+                      <label>Company<input tabIndex={-1} autoComplete="off" value={wl.company} onChange={(e) => setWl({ ...wl, company: e.target.value })} /></label>
+                    </div>
+                    <label className="text-sm sm:col-span-2 flex gap-2 items-start">
+                      <input type="checkbox" required className="mt-1" checked={wl.contactConsent} onChange={(e) => setWl({ ...wl, contactConsent: e.target.checked })} />
+                      <span>Contact me about the Kolabo Family Membership and when enrollment opens.</span>
+                    </label>
+                    <label className="text-sm sm:col-span-2 flex gap-2 items-start">
+                      <input type="checkbox" className="mt-1" checked={wl.marketingConsent} onChange={(e) => setWl({ ...wl, marketingConsent: e.target.checked })} />
+                      <span>Also send me Kolabo Studios news and offers (optional).</span>
+                    </label>
+                    <div className="sm:col-span-2 flex flex-wrap gap-3 items-center">
+                      <Button type="submit" disabled={wlState.state === "sending"}>
+                        {wlState.state === "sending" ? "Saving…" : "Join the waitlist"}
+                      </Button>
+                      <Button asChild variant="ghost">
+                        <a href={talkHref} target={whatsapp ? "_blank" : undefined} rel="noopener noreferrer">Talk to Kolabo Studios</a>
+                      </Button>
+                    </div>
+                    {wlState.state === "error" && <p className="text-sm text-red-600 sm:col-span-2" role="alert">{wlState.message}</p>}
+                  </form>
+                )}
               </div>
+
               <div className="flex flex-wrap gap-3 items-center">
-                <Button type="button" disabled title="Enrollment opens after final approval">
-                  Enrollment not open yet (preview)
-                </Button>
-                <Button type="button" variant="outline" onClick={verifyOnServer} disabled={serverCheck.state === "loading"}>
+                <Button type="button" variant="outline" size="sm" onClick={verifyOnServer} disabled={serverCheck.state === "loading"}>
                   {serverCheck.state === "loading" ? "Checking…" : "Verify quote with server"}
                 </Button>
-                <Button asChild variant="ghost">
-                  <a href={talkHref} target={whatsapp ? "_blank" : undefined} rel="noopener noreferrer">Talk to Kolabo Studios</a>
-                </Button>
+                <span className="text-sm" aria-live="polite">
+                  {serverCheck.state === "ok" && (serverCheck.matches ? `Server quote matches${serverCheck.quoteId ? ` (${serverCheck.quoteId})` : " (unsigned)"}.` : "Server quote differs — the server price is authoritative.")}
+                  {serverCheck.state === "error" && `Server check failed: ${serverCheck.message}`}
+                </span>
               </div>
-              <p className="text-sm mt-3" aria-live="polite">
-                {serverCheck.state === "ok" && (serverCheck.matches ? `Server quote matches${serverCheck.quoteId ? ` (${serverCheck.quoteId})` : " (unsigned — MEMBERSHIP_QUOTE_SECRET not set)"}.` : "Server quote differs — the server price is authoritative.")}
-                {serverCheck.state === "error" && `Server check failed: ${serverCheck.message}`}
-              </p>
             </section>
           )}
 
@@ -548,7 +735,7 @@ export function PlanBuilder() {
           <dl className="text-sm space-y-2" aria-live="polite">
             <div className="flex justify-between"><dt>Sessions included</dt><dd>{quote.familyCredits} + {quote.giftCredits} gifts</dd></div>
             <div className="flex justify-between"><dt>Member benefit</dt><dd>{pct(quote.tier.memberDiscountBps)} off eligible extras</dd></div>
-            <div className="flex justify-between"><dt>Membership (normal)</dt><dd>{formatCents(quote.core.normalCents)}</dd></div>
+            <div className="flex justify-between"><dt>Membership ({quote.totalIncludedCredits} × {formatCents(quote.creditPriceCents)})</dt><dd>{formatCents(quote.core.normalCents)}</dd></div>
             {quote.core.settlementDiscountCents > 0 && (
               <div className="flex justify-between text-primary"><dt>{quote.settlement.label} saving</dt><dd>−{formatCents(quote.core.settlementDiscountCents)}</dd></div>
             )}
@@ -559,16 +746,17 @@ export function PlanBuilder() {
               <div className="flex justify-between text-primary text-xs"><dt>incl. member savings</dt><dd>−{formatCents(quote.memberDiscountTotalCents)}</dd></div>
             )}
             <div className="flex justify-between border-t pt-2 font-semibold"><dt>Total</dt><dd>{formatCents(quote.contractTotalCents)}</dd></div>
-            <div className="flex justify-between"><dt>{quote.schedule.length > 1 ? "Deposit today" : "Due today"}</dt><dd>{formatCents(quote.depositCents)}</dd></div>
+            <div className="flex justify-between"><dt>{quote.schedule.length > 1 ? "Deposit" : "Due at enrollment"}</dt><dd>{formatCents(quote.depositCents)}</dd></div>
             {quote.schedule.length > 1 && (
-              <div className="flex justify-between text-muted-foreground"><dt>Then</dt><dd>{quote.schedule.length - 1} payments</dd></div>
+              <div className="flex justify-between text-muted-foreground"><dt>Then</dt><dd>{quote.schedule.length - 1} monthly payments</dd></div>
             )}
+            <div className="flex justify-between text-muted-foreground"><dt>Plan ends</dt><dd>Dec 31, {quote.termEndDate.slice(0, 4)}</dd></div>
             {quote.totalSavingsCents > 0 && (
               <div className="rounded-md bg-primary/10 text-primary px-2 py-1 text-center font-medium">You save {formatCents(quote.totalSavingsCents)}</div>
             )}
           </dl>
         )}
-        <p className="text-[11px] text-muted-foreground mt-3">Preview pricing ({C.version}). Not an offer.</p>
+        <p className="text-[11px] text-muted-foreground mt-3">Pricing {C.version}. Enrollment not open yet.</p>
       </aside>
     </div>
   )

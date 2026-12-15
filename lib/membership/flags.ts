@@ -19,3 +19,13 @@ export function isMembershipVisible(): boolean {
 export function isMembershipPaymentsEnabled(): boolean {
   return process.env.FAMILY_MEMBERSHIP_PAYMENTS_ENABLED === "true"
 }
+
+/**
+ * Staging-only: lets reviewers preview a quote "as if enrolling on" another
+ * date, to check the calendar-year installment cap. Never on Production —
+ * there the server always uses today's date.
+ */
+export function allowsEnrollmentDatePreview(): boolean {
+  if (process.env.VERCEL_ENV === "production") return false
+  return process.env.VERCEL_ENV === "preview" || process.env.NODE_ENV === "development"
+}

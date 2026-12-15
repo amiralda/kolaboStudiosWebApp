@@ -1,3 +1,5 @@
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
 export interface Database {
   public: {
     Tables: {
@@ -526,6 +528,59 @@ export interface Database {
           full_price_cents?: number
           deposit_cents?: number
           status?: "new" | "quoted" | "deposit_paid" | "booked" | "closed"
+          created_at?: string
+          updated_at?: string
+        }
+      }
+      membership_waitlist: {
+        Row: {
+          id: string
+          email: string
+          full_name: string
+          phone: string | null
+          contact_preference: "email" | "sms" | "whatsapp"
+          members_count: number
+          settlement_option: string | null
+          payment_method: "invoice" | "autopay" | null
+          planned_occasions: Json
+          contact_consent: boolean
+          marketing_consent: boolean
+          config_version: string
+          status: "waiting" | "invited" | "enrolled" | "removed"
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          email: string
+          full_name: string
+          phone?: string | null
+          contact_preference?: "email" | "sms" | "whatsapp"
+          members_count: number
+          settlement_option?: string | null
+          payment_method?: "invoice" | "autopay" | null
+          planned_occasions?: Json
+          contact_consent: boolean
+          marketing_consent?: boolean
+          config_version: string
+          status?: "waiting" | "invited" | "enrolled" | "removed"
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          email?: string
+          full_name?: string
+          phone?: string | null
+          contact_preference?: "email" | "sms" | "whatsapp"
+          members_count?: number
+          settlement_option?: string | null
+          payment_method?: "invoice" | "autopay" | null
+          planned_occasions?: Json
+          contact_consent?: boolean
+          marketing_consent?: boolean
+          config_version?: string
+          status?: "waiting" | "invited" | "enrolled" | "removed"
           created_at?: string
           updated_at?: string
         }
