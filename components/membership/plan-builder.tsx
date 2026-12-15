@@ -208,6 +208,8 @@ export function PlanBuilder({ allowDatePreview = false }: { allowDatePreview?: b
           members: d.members,
           settlementOptionId: quote.settlement.id,
           paymentMethod: quote.schedule.length > 1 ? d.paymentMethod : undefined,
+          addOns: addOnInput,
+          depositCents: quote.depositCents,
           plannedOccasions: d.memories
             .filter((m) => m.sessionKey)
             .map((m) => ({ occasion: SERVICES[m.sessionKey as ServiceKey]?.name ?? "", month: m.month })),

@@ -4,7 +4,7 @@ import { MEMBERSHIP_CONFIG } from "@/lib/membership/config"
 import { isMembershipVisible } from "@/lib/membership/flags"
 import { createSupabaseServerClient } from "@/lib/database/supabase"
 import { notifyWaitlistJoined } from "@/lib/membership/notify"
-import { buildQuote, formatCents } from "@/lib/membership/quote"
+import { waitlistSummary } from "@/lib/membership/summary"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 
 export const runtime = "nodejs"
@@ -26,6 +26,11 @@ const Body = z.object({
   members: z.number().int().min(2).max(50),
   settlementOptionId: z.enum(["full", "3m", "6m", "9m", "12m"]).optional(),
   paymentMethod: z.enum(["invoice", "autopay"]).optional(),
+  addOns: z
+    .array(z.object({ key: z.string().max(80), quantity: z.number().int().min(1).max(20) }))
+    .max(30)
+    .optional(),
+  depositCents: z.number().int().min(0).max(10_000_000).optional(),
   plannedOccasions: z
     .array(z.object({ occasion: z.string().max(40), month: z.number().int().min(0).max(11).nullable() }))
     .max(10)
@@ -82,6 +87,8 @@ export async function POST(req: NextRequest) {
       contact_consent: true,
       marketing_consent: d.marketingConsent,
       sms_consent: d.smsConsent,
+      add_ons: (d.addOns ?? []).filter((a) => MEMBERSHIP_CONFIG.addOns.some((x) => x.key === a.key)),
+      chosen_deposit_cents: d.depositCents ?? null,
       sms_consent_at: d.smsConsent ? new Date().toISOString() : null,
       config_version: MEMBERSHIP_CONFIG.version,
       updated_at: new Date().toISOString(),
@@ -93,24 +100,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "We could not save your spot. Please try again." }, { status: 500 })
   }
 
-  // Plan summary for the customer email (server prices; omitted if not computable).
-  let summary
-  try {
-    if (d.settlementOptionId && d.members <= MEMBERSHIP_CONFIG.maxSelfServiceMembers) {
-      const q = buildQuote({ members: d.members, settlementOptionId: d.settlementOptionId, paymentMethod: d.paymentMethod }, MEMBERSHIP_CONFIG)
-      summary = {
-        familySessions: q.familyCredits,
-        giftSessions: q.giftCredits,
-        planLabel: q.settlement.label,
-        totalUsd: formatCents(q.contractTotalCents),
-        depositUsd: formatCents(q.depositCents),
-        monthlyPayments: q.schedule.length - 1,
-        planEnds: `December 31, ${q.termEndDate.slice(0, 4)}`,
-      }
-    }
-  } catch {
-    summary = undefined
-  }
+  // Plan summary for the emails: same engine as the page, so totals match.
+  const summary = waitlistSummary({
+    members: d.members,
+    settlementOptionId: d.settlementOptionId,
+    paymentMethod: d.paymentMethod,
+    addOns: (d.addOns ?? []).filter((a) => MEMBERSHIP_CONFIG.addOns.some((x) => x.key === a.key)),
+    depositCents: d.depositCents,
+  })
 
   await notifyWaitlistJoined(supabase, {
     fullName: d.fullName,

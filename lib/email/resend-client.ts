@@ -827,21 +827,35 @@ export async function sendMembershipWaitlistNotification(data: {
   settlementOption?: string
   paymentMethod?: string
   marketingConsent: boolean
+  smsConsent?: boolean
+  summary?: import("@/lib/membership/summary").PlanSummary
 }) {
   try {
     if (!resend || !process.env.RESEND_API_KEY) {
       console.log("📧 Membership waitlist notification would be sent")
       return { success: true, message: "Email skipped - no API key configured" }
     }
+    const contactLabel: Record<string, string> = { email: "Email", sms: "Text message", whatsapp: "WhatsApp" }
+    const methodLabel: Record<string, string> = { invoice: "Pay each invoice", autopay: "Auto-pay (card)" }
+    const s = data.summary
     const rows: [string, string][] = [
       ["Name", data.fullName],
       ["Email", data.email],
       ["Phone", data.phone || "—"],
-      ["Contact by", data.contactPreference],
+      ["Prefers", contactLabel[data.contactPreference] ?? data.contactPreference],
+      ["Texts allowed", data.smsConsent ? "Yes" : "No"],
       ["Family members", String(data.members)],
-      ["Payment option", data.settlementOption || "—"],
-      ["Payment method", data.paymentMethod || "—"],
-      ["Marketing consent", data.marketingConsent ? "Yes" : "No"],
+      ["Payment option", s?.planLabel ?? data.settlementOption ?? "—"],
+      ["Payment method", data.paymentMethod ? methodLabel[data.paymentMethod] ?? data.paymentMethod : "—"],
+      ...(s
+        ? ([
+            ["Extras", s.extrasUsd ?? "None"],
+            ["Total", s.totalUsd],
+            ["Deposit", s.depositUsd],
+            ["Monthly payments", String(s.monthlyPayments)],
+          ] as [string, string][])
+        : []),
+      ["Marketing emails", data.marketingConsent ? "Yes" : "No"],
     ]
     const html = `<h2>New Kolabo Family Membership waitlist sign-up</h2><table cellpadding="6">${rows
       .map(([k, v]) => `<tr><td><strong>${escapeHtml(k)}</strong></td><td>${escapeHtml(v)}</td></tr>`)
@@ -867,15 +881,7 @@ export async function sendMembershipWaitlistNotification(data: {
 export async function sendMembershipWaitlistConfirmation(data: {
   fullName: string
   email: string
-  summary?: {
-    familySessions: number
-    giftSessions: number
-    planLabel: string
-    totalUsd: string
-    depositUsd: string
-    monthlyPayments: number
-    planEnds: string
-  }
+  summary?: import("@/lib/membership/summary").PlanSummary
 }): Promise<{ success: boolean; skipped?: boolean; id?: string; error?: string }> {
   try {
     if (!resend || !process.env.RESEND_API_KEY) {
@@ -892,6 +898,8 @@ export async function sendMembershipWaitlistConfirmation(data: {
           <table style="width:100%;border-collapse:collapse">
             ${row("Sessions", `${s.familySessions} family + ${s.giftSessions} to gift`)}
             ${row("Payment option", s.planLabel)}
+            ${s.extrasUsd ? row("Membership", s.membershipUsd) : ""}
+            ${s.extrasUsd ? row("Extras", s.memberSavingsUsd ? `${s.extrasUsd} (you save ${s.memberSavingsUsd})` : s.extrasUsd) : ""}
             ${row("Total", s.totalUsd)}
             ${row(s.monthlyPayments > 0 ? "Deposit at enrollment" : "Due at enrollment", s.depositUsd)}
             ${s.monthlyPayments > 0 ? row("Then", `${s.monthlyPayments} monthly payments`) : ""}

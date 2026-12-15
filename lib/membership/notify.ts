@@ -138,6 +138,8 @@ export async function notifyWaitlistJoined(db: SupabaseClient<any> | null, n: Wa
     settlementOption: n.settlementOptionId,
     paymentMethod: n.paymentMethod,
     marketingConsent: n.marketingConsent,
+    smsConsent: n.smsConsent,
+    summary: n.summary,
   })
   const staffSkipped = "message" in staff && typeof staff.message === "string" && staff.message.includes("skipped")
   await record(db, {

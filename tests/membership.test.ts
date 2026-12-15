@@ -353,3 +353,31 @@ describe("Notifications — email now, SMS later", () => {
     expect(sms({ phone: "8565550100", smsConsent: true, smsEnabled: true })).toEqual({ channel: "sms", send: true })
   })
 })
+
+describe("Email summary matches the page (Dany's test, Dec 15)", () => {
+  it("4 members, 12 months, family session + 2 print sets → $1,965 total, $687.75 deposit", async () => {
+    const { waitlistSummary } = await import("../lib/membership/summary")
+    const addOns = [
+      { key: "service:family3", quantity: 1 },
+      { key: "product:print-set", quantity: 2 },
+    ]
+    const page = buildQuote({ members: 4, settlementOptionId: "12m", addOns, activationDate: "2027-01-01" }, C)
+    expect(page.contractTotalCents).toBe(196500)
+    expect(page.depositCents).toBe(68775)
+    const s = waitlistSummary({ members: 4, settlementOptionId: "12m", addOns, depositCents: page.depositCents, activationDate: "2027-01-01" })!
+    expect(s.totalUsd).toBe("$1,965.00")
+    expect(s.depositUsd).toBe("$687.75")
+    expect(s.extrasUsd).toBe("$465.00")
+    expect(s.memberSavingsUsd).toBe("$75.00")
+    expect(s.monthlyPayments).toBe(11)
+  })
+  it("an out-of-range deposit falls back to the minimum instead of failing", async () => {
+    const { waitlistSummary } = await import("../lib/membership/summary")
+    expect(waitlistSummary({ members: 4, settlementOptionId: "12m", depositCents: 1, activationDate: "2027-01-01" })!.depositUsd).toBe("$525.00")
+  })
+  it("no summary without a payment option or for custom-quote households", async () => {
+    const { waitlistSummary } = await import("../lib/membership/summary")
+    expect(waitlistSummary({ members: 4 })).toBeUndefined()
+    expect(waitlistSummary({ members: 9, settlementOptionId: "full" })).toBeUndefined()
+  })
+})
