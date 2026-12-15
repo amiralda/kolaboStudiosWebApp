@@ -246,3 +246,17 @@ npm run dev
 
 
 
+
+---
+
+## Kolabo Family Membership (staging)
+
+Plan, audit and decision log: `docs/family-membership/`. Hidden on Production until launch approval.
+
+| Key | Where | Notes |
+|-----|-------|-------|
+| `FAMILY_MEMBERSHIP_ENABLED` | Production (at launch only) | `true` shows `/family-membership` on Production. Preview/dev show it automatically. |
+| `FAMILY_MEMBERSHIP_PAYMENTS_ENABLED` | Leave unset | Payments also require an approved config (`approved: true`). No checkout exists yet. |
+| `MEMBERSHIP_QUOTE_SECRET` | Preview (optional) | 32+ random characters; enables signed quotes. Server-only. |
+| `MEMBERSHIP_SMS_ENABLED` | Leave unset for now | `true` turns on customer text messages once an SMS provider is configured. Texts are only sent to customers who ticked the separate SMS consent box. |
+| `RESEND_API_KEY` | Production (exists); Preview optional | Needed for the customer waitlist confirmation email. Without it on Preview, staging logs the email as "skipped". |
