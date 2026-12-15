@@ -29,3 +29,11 @@ export function allowsEnrollmentDatePreview(): boolean {
   if (process.env.VERCEL_ENV === "production") return false
   return process.env.VERCEL_ENV === "preview" || process.env.NODE_ENV === "development"
 }
+
+/**
+ * Live site vs staging. Until a separate production database exists (Pro
+ * plan), both share one database and every row is tagged with this.
+ */
+export function dataEnvironment(): "live" | "staging" {
+  return process.env.VERCEL_ENV === "production" ? "live" : "staging"
+}

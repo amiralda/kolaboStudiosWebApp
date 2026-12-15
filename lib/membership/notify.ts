@@ -17,6 +17,7 @@ import {
 } from "@/lib/email/resend-client"
 
 import { customerChannels, type Channel } from "./channels"
+import { dataEnvironment } from "./flags"
 export { customerChannels }
 
 export function smsEnabled(): boolean {
@@ -56,7 +57,7 @@ async function record(
 ) {
   if (!db) return
   try {
-    const { error } = await db.from("membership_notifications").insert(row)
+    const { error } = await db.from("membership_notifications").insert({ ...row, environment: dataEnvironment() })
     if (error) console.error("[membership-notify] log insert failed", error.message)
   } catch (err) {
     console.error("[membership-notify] log insert failed", err instanceof Error ? err.message : String(err))

@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { MEMBERSHIP_CONFIG } from "@/lib/membership/config"
-import { isMembershipVisible } from "@/lib/membership/flags"
+import { dataEnvironment, isMembershipVisible } from "@/lib/membership/flags"
 import { createSupabaseServerClient } from "@/lib/database/supabase"
 import { notifyWaitlistJoined } from "@/lib/membership/notify"
 import { waitlistSummary } from "@/lib/membership/summary"
@@ -78,6 +78,7 @@ export async function POST(req: NextRequest) {
 
   const { error } = await supabase.from("membership_waitlist").upsert(
     {
+      environment: dataEnvironment(),
       email: d.email,
       full_name: d.fullName,
       phone: d.phone || null,
@@ -96,7 +97,7 @@ export async function POST(req: NextRequest) {
       config_version: MEMBERSHIP_CONFIG.version,
       updated_at: new Date().toISOString(),
     },
-    { onConflict: "email" },
+    { onConflict: "environment,email" },
   )
   if (error) {
     console.error("[membership-waitlist] insert error", error.message)

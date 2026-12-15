@@ -550,6 +550,7 @@ export interface Database {
           add_ons: Json
           chosen_deposit_cents: number | null
           source: string
+          environment: "live" | "staging"
           config_version: string
           status: "waiting" | "invited" | "enrolled" | "removed"
           created_at: string
@@ -572,6 +573,7 @@ export interface Database {
           add_ons?: Json
           chosen_deposit_cents?: number | null
           source?: string
+          environment?: "live" | "staging"
           config_version: string
           status?: "waiting" | "invited" | "enrolled" | "removed"
           created_at?: string
@@ -594,6 +596,7 @@ export interface Database {
           add_ons?: Json
           chosen_deposit_cents?: number | null
           source?: string
+          environment?: "live" | "staging"
           config_version?: string
           status?: "waiting" | "invited" | "enrolled" | "removed"
           created_at?: string
@@ -612,6 +615,7 @@ export interface Database {
           status: "sent" | "failed" | "skipped"
           provider_message_id: string | null
           detail: string | null
+          environment: "live" | "staging"
           created_at: string
         }
         Insert: {
@@ -625,6 +629,7 @@ export interface Database {
           status: "sent" | "failed" | "skipped"
           provider_message_id?: string | null
           detail?: string | null
+          environment?: "live" | "staging"
           created_at?: string
         }
         Update: {
@@ -638,6 +643,7 @@ export interface Database {
           status?: "sent" | "failed" | "skipped"
           provider_message_id?: string | null
           detail?: string | null
+          environment?: "live" | "staging"
           created_at?: string
         }
       }
