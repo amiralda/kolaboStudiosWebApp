@@ -38,7 +38,7 @@ function BookingForm() {
   const [location, setLocation] = React.useState<string>("");
   const [details, setDetails] = React.useState<string>("");
   const [promoCode, setPromoCode] = React.useState<string>(searchParams.get("promo")?.toUpperCase() ?? "");
-  const [promoStatus, setPromoStatus] = React.useState<{ valid: boolean; label?: string; description?: string; error?: string } | null>(null);
+  const [promoStatus, setPromoStatus] = React.useState<{ valid: boolean; label?: string; description?: string; discountValue?: number; type?: string; error?: string } | null>(null);
   const [promoChecking, setPromoChecking] = React.useState(false);
   const [company, setCompany] = React.useState<string>("");
   const [agree, setAgree] = React.useState<boolean>(false);
@@ -48,7 +48,10 @@ function BookingForm() {
   const [dateError, setDateError] = React.useState<string | null>(null);
 
   const selected = SERVICES[service];
-  const deposit = Math.round(selected.priceUsd * 0.6);
+  const discountUsd = promoStatus?.valid ? (promoStatus.discountValue ?? 0) : 0;
+  const discountedPrice = Math.max(0, selected.priceUsd - discountUsd);
+  const deposit = Math.round(discountedPrice * 0.6);
+  const balance = discountedPrice - deposit;
 
   React.useEffect(() => {
     trackBookingStarted(service);
@@ -143,7 +146,7 @@ function BookingForm() {
       )}
 
       <form onSubmit={handleSubmit}>
-        <label className="block mb-3">
+        <label className="block mb-1">
           <span className="block text-sm mb-1">Service</span>
           <select className="w-full border rounded-md px-3 py-2" value={service} onChange={(e) => setService(e.target.value as ServiceKey)}>
             {Object.entries(SERVICES).map(([key, s]) => (
@@ -151,6 +154,9 @@ function BookingForm() {
             ))}
           </select>
         </label>
+        {service === "xmas_mini" && (
+          <p className="text-xs text-red-600 font-medium mb-3">🎄 Special price ends December 22, 2026</p>
+        )}
 
         <div className="grid grid-cols-2 gap-3 mb-3">
           <label>
@@ -225,10 +231,18 @@ function BookingForm() {
           <label>Company<input type="text" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} /></label>
         </div>
 
-        <div className="text-sm text-zinc-600 mb-4">
-          <p>Duration: {selected.hours}h + 30m buffer • Session price: <strong>${selected.priceUsd}</strong></p>
-          <p>Deposit: <strong>${deposit}</strong> (60% of total) — due after we send your estimate • Currency: USD</p>
-          <p className="font-medium text-zinc-800">No payment due today.</p>
+        <div className="text-sm text-zinc-600 mb-4 bg-zinc-50 rounded-lg p-4 border">
+          <p className="mb-1">Duration: {selected.hours}h + 30m buffer</p>
+          <p className="mb-1">Session price: <strong>${selected.priceUsd}</strong></p>
+          {discountUsd > 0 && (
+            <p className="mb-1 text-green-700 font-medium">Promo code {promoCode}: −${discountUsd}</p>
+          )}
+          {discountUsd > 0 && (
+            <p className="mb-1">Total after discount: <strong>${discountedPrice}</strong></p>
+          )}
+          <p className="mb-1">Deposit (60%): <strong>${deposit}</strong> — due after we send your estimate</p>
+          <p className="mb-1">Balance due on session day: <strong>${balance}</strong></p>
+          <p className="font-medium text-zinc-800 mt-2">No payment due today. Currency: USD</p>
         </div>
 
         <label className="flex items-center gap-2 mb-6">
