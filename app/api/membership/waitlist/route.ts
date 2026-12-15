@@ -31,6 +31,8 @@ const Body = z.object({
     .max(30)
     .optional(),
   depositCents: z.number().int().min(0).max(10_000_000).optional(),
+  // Where the visitor came from: qr, link, banner, direct… (for Dany's tracking)
+  source: z.string().regex(/^[a-z0-9_-]{1,30}$/i).optional(),
   plannedOccasions: z
     .array(z.object({ occasion: z.string().max(40), month: z.number().int().min(0).max(11).nullable() }))
     .max(10)
@@ -89,6 +91,7 @@ export async function POST(req: NextRequest) {
       sms_consent: d.smsConsent,
       add_ons: (d.addOns ?? []).filter((a) => MEMBERSHIP_CONFIG.addOns.some((x) => x.key === a.key)),
       chosen_deposit_cents: d.depositCents ?? null,
+      source: d.source?.toLowerCase() ?? "direct",
       sms_consent_at: d.smsConsent ? new Date().toISOString() : null,
       config_version: MEMBERSHIP_CONFIG.version,
       updated_at: new Date().toISOString(),

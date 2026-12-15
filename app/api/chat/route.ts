@@ -1,6 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { NextRequest } from 'next/server'
 import { KOLABO_KNOWLEDGE } from '@/lib/kolabo-knowledge'
+import { membershipKnowledge } from '@/lib/membership/sarah-knowledge'
+import { isMembershipVisible } from '@/lib/membership/flags'
 
 export const maxDuration = 30
 
@@ -63,7 +65,7 @@ export async function POST(req: NextRequest) {
     }
 
     const trimmed = messages.slice(-20)
-    const systemPrompt = `${PERSONALITY}\n\n${KOLABO_KNOWLEDGE}`
+    const systemPrompt = `${PERSONALITY}\n\n${KOLABO_KNOWLEDGE}${isMembershipVisible() ? `\n\n${membershipKnowledge()}` : ''}`
 
     const stream = await client.messages.create({
       model: 'claude-haiku-5-5',

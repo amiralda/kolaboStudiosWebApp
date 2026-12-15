@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 
-// 🎄 Flip XMAS to false after Dec 25
+// Shown through Dec 22, 2026 by components/site-banner.tsx (date-based).
 const XMAS = true
 
 export function ChristmasBanner() {

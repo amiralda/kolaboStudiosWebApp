@@ -381,3 +381,24 @@ describe("Email summary matches the page (Dany's test, Dec 15)", () => {
     expect(waitlistSummary({ members: 9, settlementOptionId: "full" })).toBeUndefined()
   })
 })
+
+describe("Site banner schedule (Dany, Dec 15)", async () => {
+  const { bannerFor, newYorkDate } = await import("../lib/membership/banner-schedule")
+  it.each([
+    ["2026-12-15", true, "xmas"],
+    ["2026-12-22", true, "xmas"],
+    ["2026-12-23", true, "membership-prelaunch"],
+    ["2026-12-31", true, "membership-prelaunch"],
+    ["2027-01-01", true, "membership"],
+    ["2027-06-01", true, "membership"],
+    ["2026-12-23", false, null],
+    ["2027-01-01", false, null],
+  ])("%s (membership live: %s) → %s", (d, live, kind) => {
+    expect(bannerFor(d as string, live as boolean)).toBe(kind)
+  })
+  it("uses the New York calendar date, not UTC", () => {
+    // 03:30 UTC on Dec 23 is still Dec 22 in New York
+    expect(newYorkDate(new Date("2026-12-23T03:30:00Z"))).toBe("2026-12-22")
+    expect(newYorkDate(new Date("2026-12-23T05:30:00Z"))).toBe("2026-12-23")
+  })
+})

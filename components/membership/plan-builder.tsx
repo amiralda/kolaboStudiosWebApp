@@ -79,7 +79,7 @@ function todayIso() {
   return new Date().toISOString().slice(0, 10)
 }
 
-export function PlanBuilder({ allowDatePreview = false }: { allowDatePreview?: boolean }) {
+export function PlanBuilder({ allowDatePreview = false, source = "direct" }: { allowDatePreview?: boolean; source?: string }) {
   const [d, setD] = useState<Draft>(initialDraft)
   const [restored, setRestored] = useState(false)
   const [serverCheck, setServerCheck] = useState<
@@ -210,6 +210,7 @@ export function PlanBuilder({ allowDatePreview = false }: { allowDatePreview?: b
           paymentMethod: quote.schedule.length > 1 ? d.paymentMethod : undefined,
           addOns: addOnInput,
           depositCents: quote.depositCents,
+          source,
           plannedOccasions: d.memories
             .filter((m) => m.sessionKey)
             .map((m) => ({ occasion: SERVICES[m.sessionKey as ServiceKey]?.name ?? "", month: m.month })),

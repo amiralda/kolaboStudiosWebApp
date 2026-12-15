@@ -549,6 +549,7 @@ export interface Database {
           sms_consent_at: string | null
           add_ons: Json
           chosen_deposit_cents: number | null
+          source: string
           config_version: string
           status: "waiting" | "invited" | "enrolled" | "removed"
           created_at: string
@@ -570,6 +571,7 @@ export interface Database {
           sms_consent_at?: string | null
           add_ons?: Json
           chosen_deposit_cents?: number | null
+          source?: string
           config_version: string
           status?: "waiting" | "invited" | "enrolled" | "removed"
           created_at?: string
@@ -591,6 +593,7 @@ export interface Database {
           sms_consent_at?: string | null
           add_ons?: Json
           chosen_deposit_cents?: number | null
+          source?: string
           config_version?: string
           status?: "waiting" | "invited" | "enrolled" | "removed"
           created_at?: string
