@@ -1,0 +1,43 @@
+import { notFound } from "next/navigation"
+import type { Metadata } from "next"
+import { isMembershipVisible } from "@/lib/membership/flags"
+import { PlanBuilder } from "@/components/membership/plan-builder"
+
+export const dynamic = "force-dynamic"
+
+export const metadata: Metadata = {
+  title: "Kolabo Family Membership — One Family. One Year. A Lifetime of Memories.",
+  description:
+    "Build a personalized annual photography membership around your family, with two photography sessions to gift.",
+  // Staging only until launch approval: keep it out of search indexes.
+  robots: { index: false, follow: false },
+}
+
+export default function FamilyMembershipPage() {
+  if (!isMembershipVisible()) notFound()
+
+  return (
+    <main className="pt-20 min-h-screen bg-gray-50">
+      <div className="bg-amber-100 border-b border-amber-300 text-amber-900 text-sm px-4 py-2 text-center">
+        Staging preview — prices, discounts and terms are illustrative and not yet approved. No payment can be taken on this page.
+      </div>
+      <section className="bg-white border-b py-6 sm:py-12 px-4 text-center">
+        <div className="max-w-2xl mx-auto">
+          <p className="text-primary font-medium text-sm uppercase tracking-wide mb-3">Kolabo Family Membership</p>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-sora mb-3 sm:mb-4">
+            One Family. One Year.
+            <br />A Lifetime of Memories.
+          </h1>
+          <p className="hidden sm:block text-lg text-muted-foreground">
+            Build a personalized annual photography membership around your family. Plan your birthdays, anniversaries,
+            graduations and everyday milestones, share two included photography sessions with people you love, and enjoy
+            membership benefits on eligible additional services.
+          </p>
+        </div>
+      </section>
+      <section className="py-6 sm:py-10 px-4">
+        <PlanBuilder />
+      </section>
+    </main>
+  )
+}

@@ -1,0 +1,21 @@
+// lib/membership/flags.ts — SERVER ONLY.
+//
+// Kolabo Family Membership is hidden in PRODUCTION until Dany's go/no-go.
+// It is visible on Vercel preview deployments and local dev (staging review).
+// To launch: set FAMILY_MEMBERSHIP_ENABLED=true on Production — only after
+// the owner decision gate (brief §13) passes.
+//
+// Payments are a SEPARATE gate: FAMILY_MEMBERSHIP_PAYMENTS_ENABLED=true AND
+// an approved config (assertPayable). No checkout exists in this release.
+
+export function isMembershipVisible(): boolean {
+  if (process.env.FAMILY_MEMBERSHIP_ENABLED === "true") return true
+  const vercelEnv = process.env.VERCEL_ENV
+  if (vercelEnv === "production") return false
+  if (vercelEnv === "preview" || vercelEnv === "development") return true
+  return process.env.NODE_ENV === "development"
+}
+
+export function isMembershipPaymentsEnabled(): boolean {
+  return process.env.FAMILY_MEMBERSHIP_PAYMENTS_ENABLED === "true"
+}
