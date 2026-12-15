@@ -7,6 +7,7 @@ import {
   sendBookingRequestNotification,
 } from "@/lib/email/resend-client"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
+import { findPromoCode, formatDiscount, calcDiscountUsd } from "@/lib/promo-codes"
 import { SERVICES, SERVICE_KEYS, type ServiceKey } from "@/lib/booking-services"
 
 const ALLOWED_ORIGIN =
@@ -107,6 +108,21 @@ export async function POST(request: NextRequest) {
     const dateIso = `${date}T${time}`
     const bookingRef = makeBookingRef()
 
+    // Validate promo code server-side
+    let promoLabel: string | undefined
+    let promoNote: string | undefined
+    let discountUsd = 0
+    if (promoCode) {
+      const promo = findPromoCode(promoCode)
+      if (promo && promo.active) {
+        discountUsd = calcDiscountUsd(promo, fullPriceUsd)
+        promoLabel = `${promo.code} — ${formatDiscount(promo)} (${promo.description})`
+        promoNote = promo.note ?? promoLabel
+      } else {
+        promoLabel = `${promoCode} (unrecognised — verify before applying)`
+      }
+    }
+
     // Best-effort record: if Supabase is not configured (or the table
     // does not exist yet), log and continue — the emails below are the
     // reliable record of the request.
@@ -131,7 +147,7 @@ export async function POST(request: NextRequest) {
         full_price_cents: fullPriceUsd * 100,
         deposit_cents: depositUsd * 100,
         status: "new",
-        ...(promoCode ? { promo_code: promoCode } : {}),
+        ...(promoCode ? { promo_code: promoCode, discount_usd: discountUsd } : {}),
       })
       if (dbError) {
         console.error("❌ Booking request DB insert error:", dbError.message)
@@ -153,7 +169,7 @@ export async function POST(request: NextRequest) {
         details,
         fullAmountUsd: fullPriceUsd,
         depositAmountUsd: depositUsd,
-        promoCode,
+        promoCode: promoLabel,
       }),
       sendBookingRequestNotification({
         bookingRef,
@@ -166,7 +182,7 @@ export async function POST(request: NextRequest) {
         details,
         fullAmountUsd: fullPriceUsd,
         depositAmountUsd: depositUsd,
-        promoCode,
+        promoCode: promoNote ?? promoLabel,
       }),
     ])
 

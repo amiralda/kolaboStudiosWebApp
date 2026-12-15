@@ -38,6 +38,8 @@ function BookingForm() {
   const [location, setLocation] = React.useState<string>("");
   const [details, setDetails] = React.useState<string>("");
   const [promoCode, setPromoCode] = React.useState<string>(searchParams.get("promo")?.toUpperCase() ?? "");
+  const [promoStatus, setPromoStatus] = React.useState<{ valid: boolean; label?: string; description?: string; error?: string } | null>(null);
+  const [promoChecking, setPromoChecking] = React.useState(false);
   const [company, setCompany] = React.useState<string>("");
   const [agree, setAgree] = React.useState<boolean>(false);
   const [loading, setLoading] = React.useState(false);
@@ -58,6 +60,21 @@ function BookingForm() {
     const key = searchParams.get("service") ?? "";
     if (key) setService(resolveServiceKey(key));
   }, [searchParams]);
+
+  // Validate promo code after user stops typing (300ms debounce)
+  React.useEffect(() => {
+    if (!promoCode.trim()) { setPromoStatus(null); return; }
+    const timer = setTimeout(async () => {
+      setPromoChecking(true);
+      try {
+        const res = await fetch(`/api/validate-promo?code=${encodeURIComponent(promoCode.trim())}`);
+        const data = await res.json();
+        setPromoStatus(data);
+      } catch { setPromoStatus({ valid: false, error: "Could not validate code" }); }
+      finally { setPromoChecking(false); }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [promoCode]);
 
   // No double-booking: a date is unavailable once a booking for it is
   // CONFIRMED (deposit paid or Dany marked it confirmed).
@@ -182,17 +199,26 @@ function BookingForm() {
           <textarea required rows={4} className="w-full border rounded-md px-3 py-2" placeholder="What do you need? Occasion, number of people, style, must-have shots…" value={details} onChange={(e) => setDetails(e.target.value)} />
         </label>
 
-        <label className="block mb-6">
-          <span className="block text-sm mb-1">Promo code <span className="text-zinc-400">(optional)</span></span>
-          <input
-            type="text"
-            className="w-full border rounded-md px-3 py-2 uppercase tracking-widest"
-            placeholder="e.g. KAT25"
-            value={promoCode}
-            onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-            maxLength={20}
-          />
-        </label>
+        <div className="mb-6">
+          <label>
+            <span className="block text-sm mb-1">Promo code <span className="text-zinc-400">(optional)</span></span>
+            <input
+              type="text"
+              className={`w-full border rounded-md px-3 py-2 uppercase tracking-widest ${promoStatus?.valid ? "border-green-500 bg-green-50" : promoStatus?.valid === false ? "border-red-400" : ""}`}
+              placeholder="e.g. KAT25"
+              value={promoCode}
+              onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+              maxLength={20}
+            />
+          </label>
+          {promoChecking && <p className="text-xs text-zinc-400 mt-1">Checking code…</p>}
+          {promoStatus?.valid && (
+            <p className="text-sm text-green-700 font-medium mt-1">✓ {promoStatus.label} — {promoStatus.description}</p>
+          )}
+          {promoStatus?.valid === false && promoCode.trim() && (
+            <p className="text-sm text-red-600 mt-1">✗ {promoStatus.error}</p>
+          )}
+        </div>
 
         {/* Honeypot: hidden from humans, catches spam bots. */}
         <div aria-hidden="true" style={{ position: "absolute", left: "-9999px" }}>
