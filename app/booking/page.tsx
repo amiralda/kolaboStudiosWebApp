@@ -37,6 +37,7 @@ function BookingForm() {
   const [time, setTime] = React.useState<string>("");
   const [location, setLocation] = React.useState<string>("");
   const [details, setDetails] = React.useState<string>("");
+  const [promoCode, setPromoCode] = React.useState<string>(searchParams.get("promo")?.toUpperCase() ?? "");
   const [company, setCompany] = React.useState<string>("");
   const [agree, setAgree] = React.useState<boolean>(false);
   const [loading, setLoading] = React.useState(false);
@@ -99,7 +100,7 @@ function BookingForm() {
       const res = await fetch("/api/booking-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ serviceKey: service, name, email: clientEmail, phone, date, time, location, details, company }),
+        body: JSON.stringify({ serviceKey: service, name, email: clientEmail, phone, date, time, location, details, company, promoCode: promoCode.trim().toUpperCase() || undefined }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Could not send your booking request.");
@@ -179,6 +180,18 @@ function BookingForm() {
         <label className="block mb-6">
           <span className="block text-sm mb-1">Tell us about your shoot</span>
           <textarea required rows={4} className="w-full border rounded-md px-3 py-2" placeholder="What do you need? Occasion, number of people, style, must-have shots…" value={details} onChange={(e) => setDetails(e.target.value)} />
+        </label>
+
+        <label className="block mb-6">
+          <span className="block text-sm mb-1">Promo code <span className="text-zinc-400">(optional)</span></span>
+          <input
+            type="text"
+            className="w-full border rounded-md px-3 py-2 uppercase tracking-widest"
+            placeholder="e.g. KAT25"
+            value={promoCode}
+            onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+            maxLength={20}
+          />
         </label>
 
         {/* Honeypot: hidden from humans, catches spam bots. */}

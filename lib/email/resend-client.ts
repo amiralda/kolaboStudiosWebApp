@@ -50,6 +50,7 @@ interface BookingRequestData {
   customerName: string
   customerEmail: string
   customerPhone: string
+  promoCode?: string
   service: string
   dateIso?: string
   location?: string
@@ -437,9 +438,14 @@ export async function sendBookingRequestConfirmation(data: BookingRequestData) {
                 <td style="padding: 10px 0; border-bottom: 1px solid #eee;">${formatUSD(data.fullAmountUsd)}</td>
               </tr>
               <tr>
-                <td style="padding: 10px 0; color: #666;"><strong>Deposit (60%)</strong></td>
-                <td style="padding: 10px 0;">${formatUSD(data.depositAmountUsd)} <span style="color: #999; font-size: 13px;">(due after you receive your estimate)</span></td>
+                <td style="padding: 10px 0; border-bottom: 1px solid #eee; color: #666;"><strong>Deposit (60%)</strong></td>
+                <td style="padding: 10px 0; border-bottom: 1px solid #eee;">${formatUSD(data.depositAmountUsd)} <span style="color: #999; font-size: 13px;">(due after you receive your estimate)</span></td>
               </tr>
+              ${data.promoCode ? `
+              <tr>
+                <td style="padding: 10px 0; color: #666;"><strong>Promo code</strong></td>
+                <td style="padding: 10px 0; color: #00776a; font-weight: bold;">${escapeHtml(data.promoCode)}</td>
+              </tr>` : ""}
             </table>
           </div>
 
@@ -528,7 +534,8 @@ export async function sendBookingRequestNotification(data: BookingRequestData) {
               <tr><td style="padding: 8px 0; border-bottom: 1px solid #eee; color: #666;"><strong>Location</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #eee;">${location}</td></tr>
               <tr><td style="padding: 8px 0; border-bottom: 1px solid #eee; color: #666;"><strong>What they need</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #eee; white-space: pre-wrap;">${details}</td></tr>
               <tr><td style="padding: 8px 0; border-bottom: 1px solid #eee; color: #666;"><strong>Full price</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #eee;">${formatUSD(data.fullAmountUsd)}</td></tr>
-              <tr><td style="padding: 8px 0; color: #666;"><strong>Deposit (60%)</strong></td><td style="padding: 8px 0; color: #00C6AE; font-weight: bold;">${formatUSD(data.depositAmountUsd)}</td></tr>
+              <tr><td style="padding: 8px 0; ${data.promoCode ? "border-bottom: 1px solid #eee;" : ""} color: #666;"><strong>Deposit (60%)</strong></td><td style="padding: 8px 0; ${data.promoCode ? "border-bottom: 1px solid #eee;" : ""} color: #00C6AE; font-weight: bold;">${formatUSD(data.depositAmountUsd)}</td></tr>
+              ${data.promoCode ? `<tr><td style="padding: 8px 0; color: #666;"><strong>⚠️ Promo code</strong></td><td style="padding: 8px 0; color: #d97706; font-weight: bold; font-size: 15px;">${escapeHtml(data.promoCode)} — $25 off first session — apply on estimate</td></tr>` : ""}
             </table>
           </div>
           <div style="background: #fff8e1; border-left: 4px solid #f6c026; border-radius: 4px; padding: 16px; margin: 20px 0;">
