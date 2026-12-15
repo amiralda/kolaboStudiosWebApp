@@ -52,20 +52,22 @@ Relayed by Sarah's decision memo (13/13 closed). These replace the matching prop
 | 4 | Member discount 15/20/25/30/35% by household size 2–6, for self or someone else | Confirmed | `tiers` |
 | 5 | Settlement ladder full −15% · 3 mo −10% · 6 mo −5% · 9 mo −2.5% · 12 mo 0%; deposit ≥ 35% | Confirmed | `settlementOptions`, `minDepositBps` |
 | 6 | Calendar-year term ending Dec 31; same annual price whenever you join (no proration) | Confirmed | `term`, `buildQuote()` |
-| 7 | Credits and gifts expire Dec 31; deposit non-refundable; on cancellation used sessions at catalog price against amounts paid, rest refunded | Confirmed (formula needs confirmation — see open items) | `cancellationSettlement()` |
+| 7 | Credits and gifts expire Dec 31; deposit non-refundable; on cancellation used sessions at catalog price against amounts paid, rest refunded | Confirmed (formula O-3 confirmed) | `cancellationSettlement()` |
 | 8 | Proportional unlock (35% deposit → 2 of 6) | Confirmed | `releasedCredits()` |
 | 9 | Name "Kolabo Family Membership", slogan unchanged | Confirmed | `name`, `slogan` |
 | 10 | Customer chooses invoice per installment or auto-pay; auto-pay earns 1 point/$1, 100 points = $5; points expire if not renewed | Confirmed | `autopayPoints`, `projectedAutopayPoints` |
 | 11 | Jan 1, 2027: page + plan builder + waitlist; paid enrollment only when every check passes | Confirmed | `/api/membership/waitlist`, migration 0005 |
 | 13 | Installment term never exceeds months remaining in the year (Oct → 3, Jul → 6), applied automatically | Confirmed | `monthsRemainingInYear()`, `settlementAvailability()` |
 
-### How Decision #13 is implemented (please confirm)
+### How Decision #13 is implemented — CONFIRMED 2026-12-15
 
 An "N-month" plan spreads payments over **N calendar months counting the enrollment month**: deposit now + (N − 1) monthly payments. Example: join Oct 1 on 3 months → deposit Oct 1, payments Nov 1 and Dec 1, every session unlocked by Dec 1. This is the only reading that matches "October = max 3 months" and still ends by Dec 31. It changes the memo's 12-month example: a Jan 1 joiner pays the deposit + **11** monthly payments ($525 + 11 × ~$88.63), not 12 × $81.25 (12 would end Jan 1 of the next year).
 
-### Still open (not covered by the 13 decisions)
+### Follow-up items — all answered 2026-12-15 (Sarah, on Dany's instruction)
 
-| Item | Current default | Why it matters |
+O-1 accepted · O-2 accepted · O-3 accepted · O-4 accepted · O-5 accepted (keep the Dec 31 notice before the price) · O-6 noted as the accepted consequence. The defaults below are now the decided rules.
+
+| Item | Decided rule | Why it matters |
 |------|-----------------|----------------|
 | O-1 Which additional services get the member discount | Earlier proposal: portrait, family, couples, maternity, graduation, birthday, baptism, headshots, pet; not weddings/engagement/events/boudoir/corporate/real estate/sports/fashion/newborn; products not eligible except extra edits | Sets margin on extras |
 | O-2 Member discount on premium upgrade fees | No (Sarah's recommendation) | Margin on premium sessions |

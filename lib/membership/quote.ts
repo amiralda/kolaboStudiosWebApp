@@ -366,7 +366,7 @@ export function memberServicePrice(
 
 /**
  * Decision #7 — cancellation settlement.
- * Interpretation (needs Dany's confirmation): used sessions are charged at
+ * O-3 (confirmed 2026-12-15): used sessions are charged at
  * full catalog price against everything paid; the deposit is the minimum
  * kept; whatever paid money is left is refunded. If used value exceeds what
  * was paid, the shortfall is reported for staff — never auto-charged.

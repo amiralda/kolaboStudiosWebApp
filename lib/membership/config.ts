@@ -8,8 +8,8 @@
 // stays false until Dany's final go-live approval, the professional terms
 // review and the paid-launch checks are done (see assertPayable).
 //
-// Values marked OPEN below were not part of the 13 decisions and are still
-// proposals. Signed quotes carry `version`, so a new version never changes
+// Follow-up answers O-1..O-6 and the reading of Decision #13 were
+// confirmed on 2026-12-15 (relayed by Sarah on Dany's instruction). Signed quotes carry `version`, so a new version never changes
 // a quote or contract issued under an older one.
 //
 // Keep this file free of server-only imports: the plan builder (client)
@@ -85,7 +85,7 @@ export type MembershipConfig = {
   memberPerks: { priorityBooking: boolean; freeReschedulesPerSession: number }
   /** Decision #2: which catalog services a credit covers. */
   creditUse: Record<ServiceKey, CreditUse>
-  /** OPEN (recommended): member discount does not apply to premium upgrade fees. */
+  /** O-2 (confirmed 2026-12-15): member discount does not apply to premium upgrade fees. */
   memberDiscountOnUpgradeFees: boolean
   /** Decision #10: points on auto-pay. */
   autopayPoints: {
@@ -123,10 +123,7 @@ const CREDIT_USE: Record<ServiceKey, CreditUse> = {
   xmas_mini: "excluded", // seasonal promotion, not part of the decided catalog
 }
 
-/**
- * OPEN — not part of the 13 decisions: which additional services get the
- * member discount. Kept as proposed on 2026-12-15 until Dany confirms.
- */
+/** O-1 (confirmed 2026-12-15): additional services that get the member discount. */
 const MEMBER_DISCOUNT_ELIGIBLE_SERVICES: ServiceKey[] = [
   "portrait2",
   "family3",
