@@ -14,7 +14,7 @@
 | # | Area | Finding | Impact on membership | Severity |
 |---|------|---------|----------------------|----------|
 | A1 | Stack | Next.js 14 App Router + TypeScript + Tailwind/shadcn. Repo `amiralda/kolaboStudiosWebApp`. Vercel project `kolabo-studios-web-app` serves `kolabostudios.com`. A second project `kolabo-studios` only has a `.vercel.app` domain (likely stale). | Build inside the existing app. No rebuild. | Info |
-| A2 | Database | **No Supabase env vars on the production project, and no Kolabo Studios Supabase project exists in the account** (6 projects, none for Kolabo). | Memberships, credits, gifts and payment records **cannot be stored**. Hard P0 blocker. | **Critical** |
+| A2 | Database | **No Supabase env vars on the production project, and no Kolabo Studios Supabase project exists in the account** (6 projects, none for Kolabo). | **Update 2026-12-15:** staging database `kolabo-studios-staging` (us-east-1) created with migrations 0001–0004; deny-all verified. A production database is still needed before launch. | **Critical → staging fixed** |
 | A3 | Existing booking safety (pre-existing) | Because of A2, `booking_requests` is never written. `/api/booked-dates` returns an empty list, so **double-booking protection is not active on the live site today.** Per-user admin accounts (`admin_users`) also can't work; only the shared `ADMIN_SECRET` works. | Membership booking needs the same calendar. Fixing A2 also fixes this. | **High** |
 | A4 | Stripe keys | `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are **one value shared by Development, Preview and Production**. If it is a live key, every preview deploy can create real charges. Vercel flags both as `readable-secret`. `/api/checkout` also prefers `STRIPE_SECRET_KEY_LIVE` regardless of mode. | Staging must never touch these. Membership payments need a **test key scoped to Preview only**. | **Critical** |
 | A5 | Webhook | Signature verified ✅. No event-id deduplication: a Stripe retry re-sends confirmation emails. Only `checkout.session.completed` and `payment_intent.*` handled; no refunds/disputes. | Membership needs idempotent processing + refund/dispute handling (table `stripe_events` drafted). | High |
@@ -38,7 +38,7 @@
 | Visibility gate: hidden in Production, visible on Preview/dev | `lib/membership/flags.ts` | Done, verified (prod → 404) |
 | Server quote API (no payment, no DB) | `app/api/membership/quote/route.ts` | Done |
 | Plan builder page with the four ownership moments, live quote, draft saved on device, server verification | `app/family-membership/page.tsx`, `components/membership/plan-builder.tsx` | Done (functional; Muse to restyle) |
-| Database schema draft: RLS deny-all, ledger, gifts, schedule, idempotent Stripe events, consent, audit, **atomic credit reservation** | `supabase/migrations/0004_family_membership.sql` | Draft — tested on local Postgres 16, **not applied anywhere** |
+| Database schema draft: RLS deny-all, ledger, gifts, schedule, idempotent Stripe events, consent, audit, **atomic credit reservation** | `supabase/migrations/0004_family_membership.sql` | Applied to staging DB `kolabo-studios-staging` 2026-12-15; deny-all verified |
 | Tests | `tests/membership.test.ts` | 35 tests, all passing |
 
 **Evidence**
@@ -83,7 +83,7 @@ Regardless of option: webhook-only proof of payment (never the redirect), event-
 
 See `DECISION_LOG.md` for the full list. The ones that block the build:
 
-1. **Database:** approve creating a dedicated Kolabo Studios Supabase project (staging + production). Fixes A2 and A3.
+1. ~~**Database:**~~ approved 2026-12-15; staging created. Production database to follow before launch.
 2. **Stripe test key on Preview:** replace the shared key on Preview/Development with a *test* key; mark live keys Sensitive. Fixes A4.
 3. **Pricing function and margins:** real price per included session (or per plan), tier thresholds, settlement rates.
 4. **Included session catalog + deliverables:** which services a credit covers, duration, images, travel zone.
@@ -102,9 +102,9 @@ Owners: **C** = Claude, **M** = Muse, **D** = Dany.
 | C-02 | Configurable pricing + quote engine + tests | C | — | P0 | ✅ Done (provisional values) |
 | C-03 | Staging plan builder + server quote API | C | C-02 | P0 | ✅ Done |
 | C-04 | Database schema + atomic credit reservation | C | — | P0 | ✅ Draft, tested locally |
-| D-01 | Create Kolabo Supabase project (staging) and add env vars to Preview | D (C can do it with approval) | — | P0 | **Blocked — needs approval** |
+| D-01 | Create Kolabo Supabase project (staging) and add env vars to Preview | C (approved by D) | — | P0 | Staging created; URL + public key on Preview/Development. **Dany: add `SUPABASE_SERVICE_ROLE_KEY` to Preview** |
 | D-02 | Stripe test key scoped to Preview; live key Sensitive + Production only | D | — | P0 | **Blocked — needs approval** |
-| C-05 | Apply 0001–0004 to staging DB, verify deny-all | C | D-01 | P0 | Pending |
+| C-05 | Apply 0001–0004 to staging DB, verify deny-all | C | D-01 | P0 | ✅ Done — public key reads 0 rows, insert and reservation function refused |
 | D-03 | Approve pricing, tiers, settlement, catalog, deliverables | D | — | P0 | Pending |
 | D-04 | Approve payment design (§4) | D | — | P0 | Pending |
 | C-06 | Enrollment: signed-quote checkout (test mode), consent capture, membership + credits + schedule created only by verified webhook, idempotent | C | C-05, D-02, D-04 | P0 | Pending |

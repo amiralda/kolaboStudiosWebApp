@@ -30,7 +30,7 @@ Rule: neither agent changes a Confirmed rule, publishes unapproved pricing, char
 | D-T3 | 2026-12-15 | Feature hidden on Production until `FAMILY_MEMBERSHIP_ENABLED=true`; payments behind separate flag + `approved` config | Done | Claude | `flags.ts`, `assertPayable()` |
 | D-T4 | 2026-12-15 | RLS deny-all; service-role server access only; atomic credit reservation in SQL | Done | Claude | `0004_family_membership.sql` |
 | D-T5 | 2026-12-15 | Collect no birth dates; first name/nickname optional | Done | Claude | Builder, schema |
-| D-O1 | — | Create dedicated Kolabo Studios Supabase project (staging + prod) | **Open — blocking** | Dany | Audit A2/A3 |
+| D-O1 | 2026-12-15 | Create dedicated Kolabo Studios Supabase project — approved; staging `kolabo-studios-staging` (us-east-1) created, migrations applied, deny-all verified; production later | Done (staging) | Dany | Audit A2/A3 |
 | D-O2 | — | Stripe test key on Preview/Development only; live key Production-only and Sensitive | **Open — blocking** | Dany | Audit A4 |
 | D-O3 | — | Real pricing function and required margin, incl. worst case (every credit redeemed, 35% tier) | **Open — blocking** | Dany | — |
 | D-O4 | — | Included deliverables per session (duration, images, location, travel, delivery time) | **Open — blocking** | Dany | — |
