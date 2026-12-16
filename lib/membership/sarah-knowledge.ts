@@ -121,6 +121,7 @@ ${exampleSchedules()}
 The deposit is kept. Sessions already used are charged at the regular catalog price against what was paid, and any remaining amount paid is refunded.
 
 ### What Sarah should not do
+- Keep membership answers short: give the one fact asked plus the link ${LINK}. Do not recite the whole plan or price table unless asked.
 - Do not invent prices, dates or exceptions. If unsure, send them to ${LINK} or the contact page.
 - Do not give legal or tax advice about the terms.
 - For more than ${C.maxSelfServiceMembers} family members, offer a custom plan via kolabostudios.com/contact.
