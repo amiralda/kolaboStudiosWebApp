@@ -11,6 +11,30 @@ export const metadata: Metadata = {
     "Build a personalized annual photography membership around your family, with two photography sessions to gift.",
   // Staging only until launch approval: keep it out of search indexes.
   robots: { index: false, follow: false },
+  // Dedicated share image for this page only (the rest of the site keeps /og-share.jpg).
+  openGraph: {
+    type: "website",
+    url: "https://kolabostudios.com/family-membership",
+    siteName: "Kolabo Studios",
+    title: "Kolabo Family Membership — One Family. One Year. A Lifetime of Memories.",
+    description:
+      "Build a personalized annual photography membership around your family, with two photography sessions to gift.",
+    images: [
+      {
+        url: "https://kolabostudios.com/family-membership-share.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Kolabo Family Membership — One Family. One Year. A Lifetime of Memories.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Kolabo Family Membership — One Family. One Year. A Lifetime of Memories.",
+    description:
+      "Build a personalized annual photography membership around your family, with two photography sessions to gift.",
+    images: ["https://kolabostudios.com/family-membership-share.jpg"],
+  },
 }
 
 export default function FamilyMembershipPage({ searchParams }: { searchParams?: { src?: string | string[] } }) {
