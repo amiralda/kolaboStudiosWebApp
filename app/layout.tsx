@@ -11,7 +11,6 @@ import { ErrorBoundary } from '@/components/error-boundary'
 import ChatWidget from '@/components/chat-widget'
 import { SiteBanner } from '@/components/site-banner'
 import { isMembershipVisible } from '@/lib/membership/flags'
-import { BookingCtaButton } from '@/components/booking-cta-button'
 import { Analytics } from '@vercel/analytics/react'
 
 
@@ -51,7 +50,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
           <main>{children}</main>
 
-          <BookingCtaButton />
           <ChatWidget />
 
           <Footer />
