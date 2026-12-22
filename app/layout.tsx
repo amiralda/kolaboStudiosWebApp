@@ -10,6 +10,7 @@ import { Footer } from '@/components/footer'
 import { ErrorBoundary } from '@/components/error-boundary'
 import ChatWidget from '@/components/chat-widget'
 import { ChristmasBanner } from '@/components/christmas-banner'
+import { BookingCtaButton } from '@/components/booking-cta-button'
 import { Analytics } from '@vercel/analytics/react'
 
 
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
           <main>{children}</main>
 
+          <BookingCtaButton />
           <ChatWidget />
 
           <Footer />
