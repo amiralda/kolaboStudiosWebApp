@@ -9,7 +9,8 @@ import { Navigation } from '@/components/navigation'
 import { Footer } from '@/components/footer'
 import { ErrorBoundary } from '@/components/error-boundary'
 import ChatWidget from '@/components/chat-widget'
-import { ChristmasBanner } from '@/components/christmas-banner'
+import { SiteBanner } from '@/components/site-banner'
+import { isMembershipVisible } from '@/lib/membership/flags'
 import { BookingCtaButton } from '@/components/booking-cta-button'
 import { Analytics } from '@vercel/analytics/react'
 
@@ -45,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-inter">
         <ErrorBoundary>
           <div className="fixed top-0 left-0 right-0 z-50">
-            <ChristmasBanner />
+            <SiteBanner membershipLive={isMembershipVisible()} />
             <Navigation />
           </div>
           <main>{children}</main>

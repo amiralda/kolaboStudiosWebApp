@@ -1,3 +1,5 @@
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
 export interface Database {
   public: {
     Tables: {
@@ -528,6 +530,121 @@ export interface Database {
           status?: "new" | "quoted" | "deposit_paid" | "booked" | "closed"
           created_at?: string
           updated_at?: string
+        }
+      }
+      membership_waitlist: {
+        Row: {
+          id: string
+          email: string
+          full_name: string
+          phone: string | null
+          contact_preference: "email" | "sms" | "whatsapp"
+          members_count: number
+          settlement_option: string | null
+          payment_method: "invoice" | "autopay" | null
+          planned_occasions: Json
+          contact_consent: boolean
+          marketing_consent: boolean
+          sms_consent: boolean
+          sms_consent_at: string | null
+          add_ons: Json
+          chosen_deposit_cents: number | null
+          source: string
+          environment: "live" | "staging"
+          config_version: string
+          status: "waiting" | "invited" | "enrolled" | "removed"
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          email: string
+          full_name: string
+          phone?: string | null
+          contact_preference?: "email" | "sms" | "whatsapp"
+          members_count: number
+          settlement_option?: string | null
+          payment_method?: "invoice" | "autopay" | null
+          planned_occasions?: Json
+          contact_consent: boolean
+          marketing_consent?: boolean
+          sms_consent?: boolean
+          sms_consent_at?: string | null
+          add_ons?: Json
+          chosen_deposit_cents?: number | null
+          source?: string
+          environment?: "live" | "staging"
+          config_version: string
+          status?: "waiting" | "invited" | "enrolled" | "removed"
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          email?: string
+          full_name?: string
+          phone?: string | null
+          contact_preference?: "email" | "sms" | "whatsapp"
+          members_count?: number
+          settlement_option?: string | null
+          payment_method?: "invoice" | "autopay" | null
+          planned_occasions?: Json
+          contact_consent?: boolean
+          marketing_consent?: boolean
+          sms_consent?: boolean
+          sms_consent_at?: string | null
+          add_ons?: Json
+          chosen_deposit_cents?: number | null
+          source?: string
+          environment?: "live" | "staging"
+          config_version?: string
+          status?: "waiting" | "invited" | "enrolled" | "removed"
+          created_at?: string
+          updated_at?: string
+        }
+      }
+      membership_notifications: {
+        Row: {
+          id: string
+          waitlist_email: string | null
+          membership_id: string | null
+          channel: "email" | "sms"
+          audience: "customer" | "staff"
+          template: string
+          recipient_hint: string | null
+          status: "sent" | "failed" | "skipped"
+          provider_message_id: string | null
+          detail: string | null
+          environment: "live" | "staging"
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          waitlist_email?: string | null
+          membership_id?: string | null
+          channel: "email" | "sms"
+          audience: "customer" | "staff"
+          template: string
+          recipient_hint?: string | null
+          status: "sent" | "failed" | "skipped"
+          provider_message_id?: string | null
+          detail?: string | null
+          environment?: "live" | "staging"
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          waitlist_email?: string | null
+          membership_id?: string | null
+          channel?: "email" | "sms"
+          audience?: "customer" | "staff"
+          template?: string
+          recipient_hint?: string | null
+          status?: "sent" | "failed" | "skipped"
+          provider_message_id?: string | null
+          detail?: string | null
+          environment?: "live" | "staging"
+          created_at?: string
         }
       }
       admin_users: {

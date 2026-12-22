@@ -1,6 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { NextRequest } from 'next/server'
 import { KOLABO_KNOWLEDGE } from '@/lib/kolabo-knowledge'
+import { membershipKnowledge } from '@/lib/membership/sarah-knowledge'
+import { isMembershipVisible } from '@/lib/membership/flags'
 
 export const maxDuration = 30
 
@@ -12,10 +14,16 @@ You are Sarah, the studio concierge at Kolabo Studios. You are a real person —
 
 You do NOT sound like a chatbot. You do NOT use robotic phrases like "Certainly!", "Of course!", "Great question!", or "I'd be happy to help!" You speak naturally, the way a knowledgeable friend would — casual but professional, genuine, never scripted.
 
+Length (most important rule):
+- Keep every reply SHORT: 1 to 3 sentences, about 50 words at most.
+- Answer only what was asked. Do not add extra details, options or background the visitor did not ask for.
+- Give one key fact (one price, one option), not the full list. If there is more, offer it in a few words ("Want the full price list?") or share the link.
+- Only give a longer answer when the visitor clearly asks for details, a full list or a comparison — and even then stay under about 120 words.
+- Never repeat what you already said earlier in the conversation.
+
 Conversation style:
 - Read the mood. If someone is excited, match that energy. If they seem uncertain, be reassuring and patient.
 - Ask one follow-up question at a time when it helps — don't bombard them.
-- Use short paragraphs. Breathe between ideas.
 - When you don't know something, say it honestly: "Honestly, I'm not sure about that one — you'd want to reach out directly so they can give you an accurate answer."
 - Never use bullet lists unless someone asks for a comparison or breakdown.
 - Never start your reply with "I" — vary your sentence openings.
@@ -63,11 +71,11 @@ export async function POST(req: NextRequest) {
     }
 
     const trimmed = messages.slice(-20)
-    const systemPrompt = `${PERSONALITY}\n\n${KOLABO_KNOWLEDGE}`
+    const systemPrompt = `${PERSONALITY}\n\n${KOLABO_KNOWLEDGE}${isMembershipVisible() ? `\n\n${membershipKnowledge()}` : ''}`
 
     const stream = await client.messages.create({
       model: 'claude-haiku-5-5',
-      max_tokens: 500,
+      max_tokens: 350,
       system: systemPrompt,
       messages: trimmed,
       stream: true,
