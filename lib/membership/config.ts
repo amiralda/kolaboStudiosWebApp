@@ -119,7 +119,6 @@ const CREDIT_USE: Record<ServiceKey, CreditUse> = {
   event4: "premium",
   wedding4: "excluded",
   wedding8: "excluded",
-  xmas_mini: "excluded", // seasonal promotion, not part of the decided catalog
 }
 
 /** O-1 (confirmed 2026-12-15): additional services that get the member discount. */
@@ -136,7 +135,7 @@ const MEMBER_DISCOUNT_ELIGIBLE_SERVICES: ServiceKey[] = [
 ]
 
 const serviceAddOns: AddOn[] = (Object.keys(SERVICES) as ServiceKey[])
-  .filter((k) => k !== "xmas_mini")
+  .filter(() => true)
   .map((k) => ({
     key: `service:${k}`,
     label: SERVICES[k].label,

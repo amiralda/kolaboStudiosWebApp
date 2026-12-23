@@ -14,7 +14,10 @@ const PHONE = process.env.NEXT_PUBLIC_PHONE_E164 || '+18563902347'
 const WA_DIGITS = (process.env.NEXT_PUBLIC_WHATSAPP_E164 ?? PHONE).replace(/\D/g, '')
 
 // 🎄 Flip to false after Dec 25
-const XMAS = true
+const XMAS = (() => {
+  const ny = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  return ny <= '2026-12-22'
+})()
 
 // Small (192px, ~4 KB) versions of the avatar. The 1600px originals stay in
 // /public as source files, but the 56px bubble should never load them.

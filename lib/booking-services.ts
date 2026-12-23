@@ -52,7 +52,6 @@ export const SERVICES = {
   pet2: { label: "Pet Photography (2h)", name: "Pet Photography", hours: 2, priceUsd: 350, category: "Specialty" },
   sports2: { label: "Sports (2h)", name: "Sports", hours: 2, priceUsd: 500, category: "Specialty" },
   fashion3: { label: "Fashion (3h)", name: "Fashion", hours: 3, priceUsd: 650, category: "Professional" },
-  xmas_mini: { label: "Christmas Mini Session ✦ $225 (reg. $450)", name: "Christmas Mini Session", hours: 1, priceUsd: 225, category: "Specialty" },
 } as const satisfies Record<string, Service>
 
 export type ServiceKey = keyof typeof SERVICES

@@ -154,9 +154,7 @@ function BookingForm() {
             ))}
           </select>
         </label>
-        {service === "xmas_mini" && (
-          <p className="text-xs text-red-600 font-medium mb-3">🎄 Special price ends December 22, 2026</p>
-        )}
+
 
         <div className="grid grid-cols-2 gap-3 mb-3">
           <label>
