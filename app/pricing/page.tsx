@@ -49,11 +49,10 @@ const packages = [
   },
   {
     name: 'Engagement',
-    price: `From ${usd(S.engagement4.priceUsd)}`,
-    per: 'by coverage',
+    price: usd(S.engagement4.priceUsd),
+    per: 'per session',
     features: [
-      `${S.engagement4.hours}-hour session — ${usd(S.engagement4.priceUsd)}`,
-      `${S.engagement5.hours}-hour session — ${usd(S.engagement5.priceUsd)}`,
+      `Flat rate — ${usd(S.engagement4.priceUsd)}`,
       '60% non-refundable deposit to hold your date',
     ],
     cta: 'Book an Engagement Session',

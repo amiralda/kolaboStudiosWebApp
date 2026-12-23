@@ -116,7 +116,6 @@ const CREDIT_USE: Record<ServiceKey, CreditUse> = {
   realestate2: "premium",
   graduation6: "premium",
   engagement4: "premium",
-  engagement5: "premium",
   event4: "premium",
   wedding4: "excluded",
   wedding8: "excluded",
@@ -154,10 +153,10 @@ const productAddOns: AddOn[] = [
 ]
 
 export const MEMBERSHIP_CONFIG: MembershipConfig = {
-  version: "2026-12-15-v1",
+  version: "2026-12-23-v2",
   decided: true,
   decidedBy: "Dany Augustin",
-  decidedAt: "2026-12-15",
+  decidedAt: "2026-12-23",
   approved: false,
   name: "Kolabo Family Membership",
   slogan: "One Family. One Year. A Lifetime of Memories.",
@@ -165,7 +164,7 @@ export const MEMBERSHIP_CONFIG: MembershipConfig = {
   giftCredits: 2,
   minMembers: 2,
   maxSelfServiceMembers: 6,
-  creditPriceCents: 25000,
+  creditPriceCents: 35000,
   tiers: [
     { minMembers: 2, memberDiscountBps: 1500, label: "2 members" },
     { minMembers: 3, memberDiscountBps: 2000, label: "3 members" },

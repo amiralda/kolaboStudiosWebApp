@@ -12,7 +12,7 @@ const SERVICE_KEY_MAP: Record<string, ServiceKey> = {
   "wedding-4h":    "wedding4",
   "wedding-8h":    "wedding8",
   "engagement-4h": "engagement4",
-  "engagement-5h": "engagement5",
+  "engagement-5h": "engagement4",
   "maternity-2h":  "maternity2",
 };
 
