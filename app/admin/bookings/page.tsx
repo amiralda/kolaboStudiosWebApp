@@ -62,21 +62,12 @@ export default async function AdminBookingsPage() {
   }
 
   return (
-    <div className="pt-16 min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="mb-8 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-3xl font-bold font-sora">Booking Requests</h1>
-            <p className="text-muted-foreground">
-              New requests arrive here and by email. Send the estimate — the customer gets it with a link to pay the 60% deposit.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link href="/admin/users" className="text-sm underline">
-              Admin accounts
-            </Link>
-            <LogoutButton />
-          </div>
+    <div className="max-w-4xl mx-auto">
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold text-gray-900">Booking Requests</h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            New requests arrive here and by email. Send the estimate — the customer gets it with a link to pay the 60% deposit.
+          </p>
         </div>
 
         {storageError && (
@@ -197,7 +188,6 @@ export default async function AdminBookingsPage() {
             </Card>
           );
         })}
-      </div>
     </div>
-  );
+  )
 }
