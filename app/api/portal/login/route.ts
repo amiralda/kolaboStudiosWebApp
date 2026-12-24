@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { createSupabaseServerClient } from "@/lib/database/supabase"
 import { verifyPassword, createSession, PORTAL_SESSION_COOKIE, SESSION_TTL_DAYS } from "@/lib/portal/auth"
+import { signSessionToken, getSessionSecret, SESSION_COOKIE as ADMIN_SESSION_COOKIE, SESSION_TTL_SECONDS } from "@/lib/auth/session"
 
 const schema = z.object({
   email: z.string().email(),
@@ -78,12 +79,11 @@ export async function POST(req: NextRequest) {
       const token = await createSession(adminUser.id)
       await supabase.from("admin_users").update({ last_login_at: new Date().toISOString() }).eq("id", adminUser.id)
 
-      // Also set the admin session cookie for the existing admin dashboard
-      const ADMIN_SECRET = process.env.ADMIN_SESSION_SECRET || "kolabo-admin-secret-2024"
-      const crypto = await import("node:crypto")
-      const sessionData = JSON.stringify({ email: adminUser.email, role: adminUser.role, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 })
-      const adminToken = Buffer.from(sessionData).toString("base64") + "." +
-        crypto.createHmac("sha256", ADMIN_SECRET).update(Buffer.from(sessionData).toString("base64")).digest("hex")
+      // Set admin session cookie using the same signSessionToken used by the middleware
+      const secret = getSessionSecret()
+      const adminToken = secret
+        ? await signSessionToken({ id: adminUser.id, email: adminUser.email }, secret)
+        : null
 
       const response = NextResponse.json({
         success: true,
@@ -97,13 +97,15 @@ export async function POST(req: NextRequest) {
         maxAge: 60 * 60 * 24 * SESSION_TTL_DAYS,
         path: "/",
       })
-      response.cookies.set("kolabo_admin_session", adminToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 60 * 60 * 24 * 7,
-        path: "/",
-      })
+      if (adminToken) {
+        response.cookies.set(ADMIN_SESSION_COOKIE, adminToken, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          maxAge: SESSION_TTL_SECONDS,
+          path: "/",
+        })
+      }
       return response
     }
 
