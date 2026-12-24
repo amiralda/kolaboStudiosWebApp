@@ -45,8 +45,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${sora.variable}`}>
       <body className="font-inter">
         <ErrorBoundary>
-          <div className="fixed top-0 left-0 right-0 z-50">
-            <SiteBanner membershipLive={isMembershipVisible()} />
+          <SiteBanner membershipLive={isMembershipVisible()} />
+          <div className="sticky top-0 left-0 right-0 z-50">
             <Navigation />
           </div>
           <main>{children}</main>
