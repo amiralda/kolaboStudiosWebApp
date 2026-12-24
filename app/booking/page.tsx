@@ -47,8 +47,18 @@ function BookingForm() {
   const [status, setStatus] = React.useState<{ type: "error"; message: string } | null>(null);
   const [bookedDates, setBookedDates] = React.useState<string[]>([]);
   const [dateError, setDateError] = React.useState<string | null>(null);
+  const [dynamicServices, setDynamicServices] = React.useState<Array<{ key: string; label: string; priceUsd: number; hours: number }> | null>(null);
 
-  const selected = SERVICES[service];
+  // Load dynamic prices from DB (falls back to static if unavailable)
+  React.useEffect(() => {
+    fetch("/api/services").then(r => r.json()).then(data => {
+      if (data?.services) setDynamicServices(data.services.map((s: { key: string; label: string; price_usd?: number; priceUsd?: number; hours: number }) => ({ key: s.key, label: s.label, priceUsd: s.price_usd ?? s.priceUsd ?? 0, hours: s.hours })))
+    }).catch(() => {})
+  }, []);
+
+  const serviceList = dynamicServices ?? Object.entries(SERVICES).map(([key, s]) => ({ key, label: s.label, priceUsd: s.priceUsd, hours: s.hours }));
+  const selectedDynamic = serviceList.find(s => s.key === service) ?? serviceList[0];
+  const selected = { ...SERVICES[service as ServiceKey] ?? SERVICES.wedding4, priceUsd: selectedDynamic?.priceUsd ?? SERVICES[service as ServiceKey]?.priceUsd ?? 0 };
   const discountUsd = promoStatus?.valid ? (promoStatus.discountValue ?? 0) : 0;
   const discountedPrice = Math.max(0, selected.priceUsd - discountUsd);
   const deposit = Math.round(discountedPrice * 0.6);
@@ -155,8 +165,8 @@ function BookingForm() {
         <label className="block mb-1">
           <span className="block text-sm mb-1">Service</span>
           <select className="w-full border rounded-md px-3 py-2" value={service} onChange={(e) => setService(e.target.value as ServiceKey)}>
-            {Object.entries(SERVICES).map(([key, s]) => (
-              <option key={key} value={key}>{s.label} — ${s.priceUsd}</option>
+            {serviceList.map((s) => (
+              <option key={s.key} value={s.key}>{s.label} — ${s.priceUsd.toLocaleString()}</option>
             ))}
           </select>
         </label>
