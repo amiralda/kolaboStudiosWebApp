@@ -53,6 +53,8 @@ const BookingRequestSchema = z.object({
   // the normal success response so the bot cannot tell it was caught).
   company: z.string().max(100).optional(),
   promoCode: z.string().max(20).trim().toUpperCase().optional(),
+  // Test flag: set when the booking form URL contains ?test=1
+  isTest: z.boolean().optional().default(false),
 })
 
 function makeBookingRef(): string {
@@ -85,7 +87,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { serviceKey, name, email, phone, date, time, location, details, company, promoCode } =
+    const { serviceKey, name, email, phone, date, time, location, details, company, promoCode, isTest } =
       parsed.data
 
     // Honeypot filled: spam bot. Log it and return the normal success
@@ -147,6 +149,7 @@ export async function POST(request: NextRequest) {
         full_price_cents: fullPriceUsd * 100,
         deposit_cents: depositUsd * 100,
         status: "new",
+        is_test: isTest ?? false,
         ...(promoCode ? { promo_code: promoCode, discount_usd: discountUsd } : {}),
       })
       if (dbError) {
@@ -170,6 +173,7 @@ export async function POST(request: NextRequest) {
         fullAmountUsd: fullPriceUsd,
         depositAmountUsd: depositUsd,
         promoCode: promoLabel,
+        isTest: isTest ?? false,
       }),
       sendBookingRequestNotification({
         bookingRef,
@@ -183,6 +187,7 @@ export async function POST(request: NextRequest) {
         fullAmountUsd: fullPriceUsd,
         depositAmountUsd: depositUsd,
         promoCode: promoNote ?? promoLabel,
+        isTest: isTest ?? false,
       }),
     ])
 

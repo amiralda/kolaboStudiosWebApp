@@ -57,6 +57,7 @@ interface BookingRequestData {
   details: string
   fullAmountUsd: number
   depositAmountUsd: number
+  isTest?: boolean
 }
 
 /** Step 3 of the flow: Dany's estimate, sent to the customer. */
@@ -393,16 +394,22 @@ export async function sendBookingRequestConfirmation(data: BookingRequestData) {
       }
     }
 
+    const testBanner = data.isTest
+      ? `<div style="background:#fff3cd;border:2px solid #f0a500;border-radius:8px;padding:12px 16px;margin-bottom:20px;text-align:center;font-weight:bold;color:#856404;">⚠️ TEST BOOKING — This is a test submission. No real session will be created.</div>`
+      : ""
+
     const { data: emailData, error } = await resend.emails.send({
       from: "Kolabo Studios <noreply@kolabostudios.com>",
       to: [data.customerEmail],
-      subject: `We received your booking request — ${service} | Kolabo Studios`,
+      subject: `${data.isTest ? "[TEST] " : ""}We received your booking request — ${service} | Kolabo Studios`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <div style="text-align: center; margin-bottom: 30px;">
             <h1 style="color: #00C6AE; margin: 0;">Kolabo Studios</h1>
             <p style="color: #666; margin: 5px 0;">Professional Photography</p>
           </div>
+
+          ${testBanner}
 
           <div style="background: #e8f8f6; border: 2px solid #00C6AE; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 28px;">
             <div style="font-size: 40px; margin-bottom: 8px;">📩</div>
@@ -514,12 +521,17 @@ export async function sendBookingRequestNotification(data: BookingRequestData) {
       }
     }
 
+    const adminTestBanner = data.isTest
+      ? `<div style="background:#fff3cd;border:2px solid #f0a500;border-radius:8px;padding:14px 16px;margin-bottom:20px;text-align:center;font-size:16px;font-weight:bold;color:#856404;">⚠️ TEST BOOKING — Do NOT create a real session. This was submitted from /booking?test=1.</div>`
+      : ""
+
     const { data: emailData, error } = await resend.emails.send({
       from: "Kolabo Studios <noreply@kolabostudios.com>",
       to: [ADMIN_EMAIL],
-      subject: `📩 New Booking Request: ${service} — ${name}`,
+      subject: `${data.isTest ? "[TEST] " : ""}📩 New Booking Request: ${service} — ${name}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+          ${adminTestBanner}
           <h2 style="color: #00C6AE; border-bottom: 2px solid #00C6AE; padding-bottom: 10px;">
             New Booking Request — no payment taken yet
           </h2>

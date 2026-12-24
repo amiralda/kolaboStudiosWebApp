@@ -42,6 +42,7 @@ function BookingForm() {
   const [promoChecking, setPromoChecking] = React.useState(false);
   const [company, setCompany] = React.useState<string>("");
   const [agree, setAgree] = React.useState<boolean>(false);
+  const [isTest] = React.useState<boolean>(searchParams.get("test") === "1");
   const [loading, setLoading] = React.useState(false);
   const [status, setStatus] = React.useState<{ type: "error"; message: string } | null>(null);
   const [bookedDates, setBookedDates] = React.useState<string[]>([]);
@@ -120,7 +121,7 @@ function BookingForm() {
       const res = await fetch("/api/booking-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ serviceKey: service, name, email: clientEmail, phone, date, time, location, details, company, promoCode: promoCode.trim().toUpperCase() || undefined }),
+        body: JSON.stringify({ serviceKey: service, name, email: clientEmail, phone, date, time, location, details, company, promoCode: promoCode.trim().toUpperCase() || undefined, isTest }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Could not send your booking request.");
@@ -133,6 +134,11 @@ function BookingForm() {
 
   return (
     <main className="max-w-xl mx-auto px-4 py-12">
+      {isTest && (
+        <div className="mb-4 rounded-md border-2 border-orange-400 bg-orange-50 px-4 py-3 text-sm font-bold text-orange-800 text-center">
+          ⚠️ TEST MODE — This booking will be flagged TEST in the admin notification. No real booking will be created.
+        </div>
+      )}
       <h1 className="text-3xl font-bold mb-2">Book a Session</h1>
       <p className="text-zinc-600 mb-6">
         Tell us about your shoot — we&rsquo;ll send your estimate and a link to pay the deposit.
