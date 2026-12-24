@@ -10,6 +10,7 @@ export function LoginForm({ systemReady }: { systemReady: boolean }) {
   const router = useRouter();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [showPassword, setShowPassword] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -60,14 +61,25 @@ export function LoginForm({ systemReady }: { systemReady: boolean }) {
       </label>
       <label className="block">
         <span className="block text-sm mb-1">Password</span>
-        <input
-          type="password"
-          required
-          autoComplete="current-password"
-          className="w-full border rounded-md px-3 py-2"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        <div className="relative">
+          <input
+            type={showPassword ? "text" : "password"}
+            required
+            autoComplete="current-password"
+            className="w-full border rounded-md px-3 py-2 pr-10"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+            tabIndex={-1}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? "🙈" : "👁"}
+          </button>
+        </div>
       </label>
       {error && (
         <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
