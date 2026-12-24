@@ -99,6 +99,10 @@ export function Navigation() {
             <Button asChild variant="outline" className="border-primary text-primary hover:bg-primary/5">
               <Link href="/plan">Plan My Session</Link>
             </Button>
+
+            <Button asChild className="bg-primary text-white hover:bg-primary/90">
+              <Link href="/portal/login">Sign Up / Log In</Link>
+            </Button>
           </div>
 
           {/* Mobile menu button */}
@@ -194,6 +198,9 @@ export function Navigation() {
               <div className="px-3 py-2 space-y-2">
                 <Button asChild variant="outline" className="w-full border-primary text-primary hover:bg-primary/5">
                   <Link href="/plan" onClick={() => setIsOpen(false)}>Plan My Session</Link>
+                </Button>
+                <Button asChild className="w-full bg-primary text-white hover:bg-primary/90">
+                  <Link href="/portal/login" onClick={() => setIsOpen(false)}>Sign Up / Log In</Link>
                 </Button>
               </div>
             </div>
