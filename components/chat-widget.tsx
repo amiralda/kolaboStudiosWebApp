@@ -238,15 +238,17 @@ export default function ChatWidget() {
               </select>
               <button
                 onClick={() => setMinimized((v) => !v)}
-                className="grid place-items-center w-7 h-7 rounded-full hover:bg-white/20 transition"
-                aria-label="Minimize"
+                className="grid place-items-center w-8 h-8 rounded-full bg-white/25 hover:bg-white/40 border border-white/40 transition text-white"
+                aria-label={minimized ? "Expand" : "Minimize"}
+                title={minimized ? "Expand" : "Minimize"}
               >
                 <Minimize2 className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setOpen(false)}
-                className="grid place-items-center w-7 h-7 rounded-full hover:bg-white/20 transition"
+                className="grid place-items-center w-8 h-8 rounded-full bg-white/25 hover:bg-red-500/80 border border-white/40 transition text-white"
                 aria-label="Close"
+                title="Close"
               >
                 <X className="w-4 h-4" />
               </button>

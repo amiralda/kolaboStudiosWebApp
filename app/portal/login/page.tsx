@@ -3,7 +3,7 @@ import React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
-export default function PortalLoginPage() {
+export default function LoginPage() {
   const router = useRouter()
   const [form, setForm] = React.useState({ email: "", password: "" })
   const [showPass, setShowPass] = React.useState(false)
@@ -23,15 +23,11 @@ export default function PortalLoginPage() {
         body: JSON.stringify(form),
       })
       const data = await res.json()
-      if (!res.ok) { setError(data.error || "Login failed."); return }
-
-      if (data.status === "pending") {
-        setError("Your account is pending approval. You'll receive an email when it's approved.")
+      if (!res.ok) {
+        setError(data.error || "Could not log in.")
         return
       }
-
-      // Route by role
-      router.push("/portal/dashboard")
+      router.push(data.redirectTo || "/portal/dashboard")
       router.refresh()
     } catch { setError("Something went wrong.") }
     finally { setLoading(false) }
@@ -42,19 +38,25 @@ export default function PortalLoginPage() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Welcome back</h1>
-          <p className="text-gray-500 mt-2">Sign in to your account</p>
+          <p className="text-gray-500 mt-2 text-sm">Log in to your Kolabo Studios account</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm border p-8">
           <form onSubmit={handleSubmit} className="space-y-5">
             <label className="block">
-              <span className="block text-sm font-medium text-gray-700 mb-1">Email</span>
-              <input type="email" required autoComplete="email" value={form.email} onChange={set("email")}
+              <span className="block text-sm font-medium text-gray-700 mb-1">Email address</span>
+              <input type="email" required autoComplete="email"
+                value={form.email} onChange={set("email")}
                 className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" />
             </label>
 
             <label className="block">
-              <span className="block text-sm font-medium text-gray-700 mb-1">Password</span>
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-sm font-medium text-gray-700">Password</span>
+                <Link href="/forgot-password" className="text-xs text-teal-600 hover:underline">
+                  Forgot password?
+                </Link>
+              </div>
               <div className="relative">
                 <input type={showPass ? "text" : "password"} required autoComplete="current-password"
                   value={form.password} onChange={set("password")}
@@ -72,15 +74,22 @@ export default function PortalLoginPage() {
 
             <button type="submit" disabled={loading}
               className="w-full bg-teal-500 hover:bg-teal-600 disabled:opacity-60 text-white font-semibold py-2.5 rounded-lg transition-colors">
-              {loading ? "Signing in…" : "Sign in"}
+              {loading ? "Logging in…" : "Log in"}
             </button>
           </form>
 
-          <p className="text-center text-sm text-gray-500 mt-4">
-            No account?{" "}
-            <Link href="/portal/signup" className="text-teal-600 hover:underline font-medium">Create one</Link>
+          <p className="text-center text-sm text-gray-500 mt-5">
+            New client?{" "}
+            <Link href="/portal/signup" className="text-teal-600 hover:underline font-medium">
+              Create an account
+            </Link>
           </p>
         </div>
+
+        <p className="text-center text-xs text-gray-400 mt-4">
+          Your access level is determined by your account type.<br />
+          Clients, photographers, and staff all use this page.
+        </p>
       </div>
     </div>
   )
