@@ -1,5 +1,5 @@
 "use client"
-import React from "react"
+import React, { Suspense } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 
@@ -12,6 +12,14 @@ const ROLES: { value: Role; label: string; icon: string; desc: string }[] = [
 ]
 
 export default function SignUpPage() {
+  return (
+    <Suspense>
+      <SignUpForm />
+    </Suspense>
+  )
+}
+
+function SignUpForm() {
   const router = useRouter()
   const params = useSearchParams()
   const inviteToken = params.get("token") ?? ""

@@ -1,8 +1,16 @@
 "use client"
-import React from "react"
+import React, { Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 
 export default function PortalSetupPage() {
+  return (
+    <Suspense>
+      <SetupForm />
+    </Suspense>
+  )
+}
+
+function SetupForm() {
   const router = useRouter()
   const params = useSearchParams()
   const token = params.get("token") ?? ""
