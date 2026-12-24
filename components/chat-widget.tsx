@@ -167,7 +167,7 @@ export default function ChatWidget() {
   return (
     <>
       {/* Launcher button */}
-      <div className="fixed right-4 bottom-4 md:right-6 md:bottom-6 z-[9999] flex flex-col items-end gap-2">
+      <div className="fixed right-2 bottom-2 sm:right-4 sm:bottom-4 md:right-6 md:bottom-6 z-[9999] flex flex-col items-end gap-2">
         {!open && showTeaser && (
           <div className="relative max-w-[230px] animate-in fade-in slide-in-from-bottom-2 zoom-in-95 duration-300 motion-reduce:animate-none">
             <button
@@ -202,8 +202,8 @@ export default function ChatWidget() {
       {/* Chat panel */}
       {open && (
         <div
-          className={`fixed right-4 bottom-4 md:right-6 md:bottom-6 z-[9999] w-[calc(100vw-2rem)] max-w-sm bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col transition-all animate-in fade-in slide-in-from-bottom-6 zoom-in-95 origin-bottom-right duration-300 motion-reduce:animate-none ${
-            minimized ? 'h-14' : 'h-[520px] max-h-[80vh]'
+          className={`fixed right-2 bottom-2 sm:right-4 sm:bottom-4 md:right-6 md:bottom-6 z-[9999] w-[calc(100vw-1rem)] sm:w-[calc(100vw-2rem)] max-w-sm bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col transition-all animate-in fade-in slide-in-from-bottom-6 zoom-in-95 origin-bottom-right duration-300 motion-reduce:animate-none ${
+            minimized ? 'h-14' : 'h-[min(520px,calc(100dvh-5rem))]'
           }`}
         >
           {/* Header */}

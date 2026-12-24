@@ -114,7 +114,7 @@ export default async function PricingPage() {
 
   return (
     <div className="pt-16 min-h-screen">
-      <div className="max-w-6xl mx-auto px-4 py-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <div className="text-center mb-12">
           <h1 className="text-4xl md:text-6xl font-bold mb-4 font-sora">Pricing</h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -122,7 +122,7 @@ export default async function PricingPage() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {packages.map((pkg) => (
             <Card key={pkg.name} className="flex flex-col">
               <CardHeader>
@@ -155,7 +155,7 @@ export default async function PricingPage() {
                 Every session requires a 60% non-refundable deposit to hold your date.
               </p>
             </div>
-            <div className="grid md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
               {moreGroups.map(({ group, items }) => (
                 <Card key={group}>
                   <CardHeader>

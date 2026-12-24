@@ -39,17 +39,17 @@ export function SiteBanner({ membershipLive }: { membershipLive: boolean }) {
 
   return (
     <div className="relative w-full text-white" style={{ background: 'linear-gradient(135deg, #00A892 0%, #00C6AE 55%, #0b6e63 100%)' }}>
-      <div className="relative z-10 flex items-center justify-center gap-3 flex-wrap px-10 py-2.5 text-center min-h-[44px]">
-        <span className="text-lg select-none" aria-hidden="true">📸</span>
-        <p className="text-[13px] font-medium leading-snug">
+      <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 px-8 py-2 text-center min-h-[44px]">
+        <p className="text-[12px] sm:text-[13px] font-medium leading-snug">
+          <span className="mr-1 select-none" aria-hidden="true">📸</span>
           <span className="font-bold">
             {kind === 'membership-prelaunch' ? 'New for 2027: Kolabo Family Membership' : 'Kolabo Family Membership'}
           </span>
-          <span className="opacity-90"> &nbsp;·&nbsp; One Family. One Year. A Lifetime of Memories.</span>
+          <span className="hidden sm:inline opacity-90"> &nbsp;·&nbsp; One Family. One Year. A Lifetime of Memories.</span>
         </p>
         <a
           href="/family-membership?src=banner"
-          className="shrink-0 text-[11.5px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full bg-white text-[#0b6e63] transition-opacity hover:opacity-90"
+          className="shrink-0 text-[11px] sm:text-[11.5px] font-bold uppercase tracking-widest px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white text-[#0b6e63] transition-opacity hover:opacity-90"
         >
           Join the waitlist
         </a>

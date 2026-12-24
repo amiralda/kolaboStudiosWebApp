@@ -33,15 +33,16 @@ export function ChristmasBanner() {
       {/* Snowflakes */}
       <Snowflakes />
 
-      <div className="relative z-10 flex items-center justify-center gap-3 flex-wrap px-10 py-2.5 text-center min-h-[44px]">
-        <span className="text-lg select-none">🎄</span>
-        <p className="text-[13px] font-medium leading-snug">
+      <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 px-8 py-2 text-center min-h-[44px]">
+        <p className="text-[12px] sm:text-[13px] font-medium leading-snug">
+          <span className="text-base mr-1 select-none">🎄</span>
           <span className="font-bold" style={{ color: '#c9a84c' }}>Christmas Mini Sessions — $225</span>
-          <span className="opacity-80"> &nbsp;·&nbsp; Paid in full &nbsp;·&nbsp; Through Dec 22 &nbsp;·&nbsp; Studio or your location</span>
+          <span className="hidden sm:inline opacity-80"> &nbsp;·&nbsp; Paid in full &nbsp;·&nbsp; Through Dec 22 &nbsp;·&nbsp; Studio or your location</span>
+          <span className="sm:hidden opacity-80"> · Through Dec 22</span>
         </p>
         <a
           href="/booking?service=holiday-minis"
-          className="shrink-0 text-[11.5px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full transition-opacity hover:opacity-80"
+          className="shrink-0 text-[11px] sm:text-[11.5px] font-bold uppercase tracking-widest px-3 sm:px-4 py-1 sm:py-1.5 rounded-full transition-opacity hover:opacity-80"
           style={{ background: '#c9a84c', color: '#1a1a1a' }}
         >
           Book Now

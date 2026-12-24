@@ -29,84 +29,60 @@ export function Navigation() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden lg:flex items-center space-x-6 xl:space-x-8">
             <Link
               href="/"
-              className="text-black hover:text-primary transition-colors"
+              className="text-black hover:text-primary transition-colors text-sm xl:text-base"
             >
               Home
             </Link>
 
             <Link
               href="/galleries"
-              className="text-black hover:text-primary transition-colors"
+              className="text-black hover:text-primary transition-colors text-sm xl:text-base"
             >
               Galleries
             </Link>
 
             <Link
               href="/about"
-              className="text-black hover:text-primary transition-colors"
+              className="text-black hover:text-primary transition-colors text-sm xl:text-base"
             >
               About
             </Link>
 
             <Link
-              href="/blog"
-              className="text-black hover:text-primary transition-colors"
-            >
-              Blog
-            </Link>
-
-            <Link
-              href="/faq"
-              className="text-black hover:text-primary transition-colors"
-            >
-              FAQ
-            </Link>
-
-            <Link
               href="/pricing"
-              className="text-black hover:text-primary transition-colors"
+              className="text-black hover:text-primary transition-colors text-sm xl:text-base"
             >
               Pricing
             </Link>
 
             <Link
               href="/retouch-services"
-              className="text-black hover:text-primary transition-colors"
+              className="text-black hover:text-primary transition-colors text-sm xl:text-base"
             >
-              Retouch Services
+              Retouching
             </Link>
 
             <Link
               href="/contact"
-              className="text-black hover:text-primary transition-colors"
+              className="text-black hover:text-primary transition-colors text-sm xl:text-base"
             >
               Contact
             </Link>
 
-            {/* Admin Link - Only show in development or for authenticated users */}
-            {process.env.NODE_ENV === 'development' && (
-              <Link
-                href="/admin/orders"
-                className="text-gray-500 hover:text-primary transition-colors text-sm"
-              >
-                Admin
-              </Link>
-            )}
-
-            <Button asChild variant="outline" className="border-primary text-primary hover:bg-primary/5">
+            <Button asChild variant="outline" size="sm" className="border-primary text-primary hover:bg-primary/5 text-sm">
               <Link href="/plan">Plan My Session</Link>
             </Button>
 
-            <Button asChild className="bg-primary text-white hover:bg-primary/90">
-              <Link href="/portal/login">Sign Up / Log In</Link>
+            <Button asChild size="sm" className="bg-primary text-white hover:bg-primary/90 text-sm">
+              <Link href="/portal/login">Sign In</Link>
             </Button>
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="lg:hidden">
             <Button
               variant="ghost"
               size="sm"
@@ -119,7 +95,7 @@ export function Navigation() {
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <div className="md:hidden">
+          <div className="lg:hidden">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
               <Link
                 href="/"
@@ -159,6 +135,14 @@ export function Navigation() {
                 onClick={closeMobileMenu}
               >
                 FAQ
+              </Link>
+
+              <Link
+                href="/plan"
+                className="block px-3 py-2 text-black hover:text-primary transition-colors"
+                onClick={closeMobileMenu}
+              >
+                Plan My Session
               </Link>
 
               <Link

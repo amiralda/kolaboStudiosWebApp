@@ -100,7 +100,7 @@ function SignUpForm() {
             )}
 
             {/* Name row */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="block">
                 <span className="block text-sm font-medium text-gray-700 mb-1">First name</span>
                 <input required value={form.firstName} onChange={set("firstName")}

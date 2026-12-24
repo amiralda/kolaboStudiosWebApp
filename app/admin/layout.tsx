@@ -100,7 +100,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <span className="font-semibold text-sm text-gray-800">Kolabo Admin</span>
         </header>
 
-        <main className="flex-1 p-6 overflow-auto">
+        <main className="flex-1 p-4 md:p-6 overflow-auto min-w-0">
           {children}
         </main>
       </div>

@@ -143,7 +143,7 @@ function BookingForm() {
   }
 
   return (
-    <main className="max-w-xl mx-auto px-4 py-12">
+    <main className="max-w-2xl mx-auto px-4 sm:px-6 py-12">
       {isTest && (
         <div className="mb-4 rounded-md border-2 border-orange-400 bg-orange-50 px-4 py-3 text-sm font-bold text-orange-800 text-center">
           ⚠️ TEST MODE — This booking will be flagged TEST in the admin notification. No real booking will be created.
@@ -172,7 +172,7 @@ function BookingForm() {
         </label>
 
 
-        <div className="grid grid-cols-2 gap-3 mb-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
           <label>
             <span className="block text-sm mb-1">Date</span>
             <input type="date" required className="w-full border rounded-md px-3 py-2" value={date} onChange={(e) => handleDateChange(e.target.value)} />
@@ -203,7 +203,7 @@ function BookingForm() {
           <input type="text" required className="w-full border rounded-md px-3 py-2" placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} />
         </label>
 
-        <div className="grid grid-cols-2 gap-3 mb-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
           <label>
             <span className="block text-sm mb-1">Your email</span>
             <input type="email" required className="w-full border rounded-md px-3 py-2" placeholder="you@email.com" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} />

@@ -115,16 +115,16 @@ export default function PricingManagerClient({ initialServices }: { initialServi
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { label: "Total services", value: services.length },
           { label: "Active", value: totalActive },
           { label: "Inactive", value: services.length - totalActive },
           { label: "Avg price", value: `$${Math.round(avgPrice).toLocaleString()}` },
         ].map(({ label, value }) => (
-          <div key={label} className="bg-white rounded-xl border border-gray-200 px-5 py-4">
-            <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">{label}</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+          <div key={label} className="bg-white rounded-xl border border-gray-200 px-4 py-3">
+            <p className="text-xs text-gray-500 font-medium uppercase tracking-wide leading-tight">{label}</p>
+            <p className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">{value}</p>
           </div>
         ))}
       </div>
@@ -193,15 +193,15 @@ export default function PricingManagerClient({ initialServices }: { initialServi
 
       {/* Edit modal */}
       {editing && (
-        <div className="fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4" onClick={() => setEditing(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-black/40 z-40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setEditing(null)}>
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-gray-900">Edit — {editing.name}</h2>
               <button onClick={() => setEditing(null)} className="text-gray-400 hover:text-gray-700 text-xl leading-none">×</button>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <label className="block col-span-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label className="block sm:col-span-2">
                 <span className="text-xs font-medium text-gray-600">Display label (shown in dropdown)</span>
                 <input value={editing.label} onChange={e => setEditing(v => v && ({ ...v, label: e.target.value }))}
                   className="mt-1 w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" />
@@ -230,7 +230,7 @@ export default function PricingManagerClient({ initialServices }: { initialServi
                   onChange={e => setEditing(v => v && ({ ...v, hours: parseFloat(e.target.value) || 1 }))}
                   className="mt-1 w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" />
               </label>
-              <label className="block col-span-2">
+              <label className="block sm:col-span-2">
                 <span className="text-xs font-medium text-gray-600">Description (optional — shown to customers)</span>
                 <textarea value={editing.description} rows={2}
                   onChange={e => setEditing(v => v && ({ ...v, description: e.target.value }))}
@@ -240,11 +240,11 @@ export default function PricingManagerClient({ initialServices }: { initialServi
 
             {/* Live deposit preview */}
             <div className="bg-teal-50 border border-teal-200 rounded-xl px-4 py-3 text-sm">
-              <p className="text-teal-800">
-                <span className="font-semibold">Price:</span> ${editing.price_usd.toLocaleString()} ·{" "}
-                <span className="font-semibold">60% deposit:</span> ${Math.round(editing.price_usd * 0.6).toLocaleString()} ·{" "}
-                <span className="font-semibold">Balance due day-of:</span> ${Math.round(editing.price_usd * 0.4).toLocaleString()}
-              </p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-teal-800">
+                <span><span className="font-semibold">Price:</span> ${editing.price_usd.toLocaleString()}</span>
+                <span><span className="font-semibold">60% deposit:</span> ${Math.round(editing.price_usd * 0.6).toLocaleString()}</span>
+                <span><span className="font-semibold">Balance due:</span> ${Math.round(editing.price_usd * 0.4).toLocaleString()}</span>
+              </div>
             </div>
 
             <label className="flex items-center gap-2 cursor-pointer select-none">
