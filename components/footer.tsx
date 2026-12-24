@@ -173,11 +173,17 @@ export function Footer() {
 
             <div className="text-sm text-white/60">
               <p>&copy; 2026 Kolabo Studios. All rights reserved.</p>
-              <p className="mt-2">
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                <Link href="/privacy" className="text-white/60 hover:text-primary transition-colors">
+                  Privacy
+                </Link>
+                <Link href="/terms" className="text-white/60 hover:text-primary transition-colors">
+                  Terms
+                </Link>
                 <Link href="/admin" className="text-white/60 hover:text-primary transition-colors">
                   Login
                 </Link>
-              </p>
+              </div>
             </div>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { z } from "zod"
 import { createSupabaseServerClient } from "@/lib/database/supabase"
 import { verifyPassword, createSession, PORTAL_SESSION_COOKIE, SESSION_TTL_DAYS } from "@/lib/portal/auth"
 import { signSessionToken, getSessionSecret, SESSION_COOKIE as ADMIN_SESSION_COOKIE, SESSION_TTL_SECONDS } from "@/lib/auth/session"
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 
 const schema = z.object({
   email: z.string().email(),
@@ -11,6 +12,14 @@ const schema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req)
+    if (!(await checkRateLimit(`portal-login:${ip}`, 10, 15 * 60))) {
+      return NextResponse.json({ error: 'Too many login attempts. Please wait 15 minutes.' }, {
+        status: 429,
+        headers: { 'Retry-After': '900' },
+      })
+    }
+
     const { email, password } = schema.parse(await req.json())
     const normalEmail = email.toLowerCase().trim()
     const supabase = createSupabaseServerClient()

@@ -50,7 +50,7 @@ export default function FamilyMembershipPage({ searchParams }: { searchParams?: 
           ? "Enrollment opens soon. Join the waitlist today to save your family's spot. No payment is taken."
           : "Staging preview — terms decided Dec 15, 2026; final legal review and launch approval pending. No payment can be taken on this page."}
       </div>
-      <section className="bg-white border-b py-6 sm:py-12 px-4 text-center">
+      <section className="bg-white border-b py-4 sm:py-6 px-4 text-center">
         <div className="max-w-2xl mx-auto">
           <p className="text-primary font-medium text-sm uppercase tracking-wide mb-3">Kolabo Family Membership</p>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-sora mb-3 sm:mb-4">
@@ -64,7 +64,7 @@ export default function FamilyMembershipPage({ searchParams }: { searchParams?: 
           </p>
         </div>
       </section>
-      <section className="py-6 sm:py-10 px-4">
+      <section className="py-2 sm:py-4 px-4">
         <PlanBuilder allowDatePreview={allowsEnrollmentDatePreview()} source={source} />
       </section>
     </main>

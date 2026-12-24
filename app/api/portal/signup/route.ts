@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { createSupabaseServerClient } from "@/lib/database/supabase"
 import { hashPassword, hashToken, makeToken } from "@/lib/portal/auth"
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 
 const schema = z.object({
   firstName: z.string().min(1).max(80),
@@ -17,6 +18,14 @@ const schema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req)
+    if (!(await checkRateLimit(`portal-signup:${ip}`, 5, 60))) {
+      return NextResponse.json({ error: 'Too many sign-up attempts. Please wait a minute.' }, {
+        status: 429,
+        headers: { 'Retry-After': '60' },
+      })
+    }
+
     const body = await req.json()
     const data = schema.parse(body)
     const supabase = createSupabaseServerClient()

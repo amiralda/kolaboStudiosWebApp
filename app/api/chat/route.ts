@@ -1,8 +1,9 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { NextRequest } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { KOLABO_KNOWLEDGE } from '@/lib/kolabo-knowledge'
 import { membershipKnowledge } from '@/lib/membership/sarah-knowledge'
 import { isMembershipVisible } from '@/lib/membership/flags'
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit'
 
 export const maxDuration = 30
 
@@ -60,6 +61,14 @@ async function logUnknownQuestion(question: string): Promise<void> {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req)
+    if (!(await checkRateLimit(`chat:${ip}`, 20, 60))) {
+      return new NextResponse(JSON.stringify({ error: 'Too many messages. Please wait a moment.' }), {
+        status: 429,
+        headers: { 'Content-Type': 'application/json', 'Retry-After': '60' },
+      })
+    }
+
     if (!apiKey) {
       return new Response(JSON.stringify({ error: 'Chat is not configured yet.' }), { status: 503 })
     }
