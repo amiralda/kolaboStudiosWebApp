@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import {
   LayoutDashboard, CalendarCheck, Users, UserPlus, UserCheck,
   Camera, Images, DollarSign, CreditCard, Users2, ShieldCheck,
-  BarChart3, Settings, Menu, X, LogOut, ChevronRight
+  BarChart3, Settings, Menu, X, LogOut, ChevronRight, Aperture
 } from "lucide-react"
 
 const NAV = [
@@ -20,6 +20,7 @@ const NAV = [
   { label: "Pricing Manager", href: "/admin/pricing", icon: DollarSign },
   { label: "Payments", href: "/admin/payments", icon: CreditCard },
   { label: "Memberships", href: "/admin/memberships", icon: Users2 },
+  { label: "Photo Club", href: "/admin/photo-club", icon: Aperture },
   { label: "Permissions", href: "/admin/permissions", icon: ShieldCheck },
   { label: "Reports", href: "/admin/reports", icon: BarChart3 },
 ]

@@ -532,6 +532,39 @@ export interface Database {
           updated_at?: string
         }
       }
+      photo_club_waitlist: {
+        Row: {
+          id: string
+          environment: "live" | "staging"
+          full_name: string
+          email: string
+          phone: string
+          preferred_day: "saturday" | "sunday" | "either"
+          referred_by: string | null
+          source: string
+          contact_consent: boolean
+          contact_consent_at: string
+          status: "waiting" | "invited" | "enrolled" | "removed"
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          environment?: "live" | "staging"
+          full_name: string
+          email: string
+          phone: string
+          preferred_day: "saturday" | "sunday" | "either"
+          referred_by?: string | null
+          source?: string
+          contact_consent: boolean
+          contact_consent_at?: string
+          status?: "waiting" | "invited" | "enrolled" | "removed"
+          created_at?: string
+          updated_at?: string
+        }
+        Update: Partial<Database["public"]["Tables"]["photo_club_waitlist"]["Insert"]>
+      }
       membership_waitlist: {
         Row: {
           id: string
