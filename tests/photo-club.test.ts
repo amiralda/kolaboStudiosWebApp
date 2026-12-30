@@ -94,3 +94,21 @@ describe("Baptism price (Dany, 2026-12-30)", () => {
     expect(page).not.toMatch(/Kreyòl|lang="ht"/)
   })
 })
+
+describe("Baptism page + membership (Dany, 2026-12-30)", () => {
+  it("page CTA is Book Baptism and no phone or email is shown", () => {
+    const page = readFileSync("app/baptism-photographer-sicklerville/page.tsx", "utf8")
+    expect(page).toContain("Book Baptism")
+    expect(page).not.toContain("Check your date")
+    expect(page).not.toMatch(/href=\{`tel:|href=\{`mailto:|Or call\/text/)
+  })
+  it("membership: baptism is premium, 1 credit ($350) + $300 upgrade fee, no member discount on the fee", async () => {
+    const { MEMBERSHIP_CONFIG: C } = await import("../lib/membership/config")
+    const { creditRedemption } = await import("../lib/membership/quote")
+    const r = creditRedemption(C, "baptism2")
+    expect(C.creditPriceCents).toBe(35000)
+    expect(r.use).toBe("premium")
+    expect(r.upgradeFeeCents).toBe(30000)
+    expect(C.memberDiscountOnUpgradeFees).toBe(false)
+  })
+})

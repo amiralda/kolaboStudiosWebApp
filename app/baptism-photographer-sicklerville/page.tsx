@@ -8,7 +8,6 @@ import { SERVICES } from "@/lib/booking-services"
 // testimonials or numbers that are not verified.
 
 const PAGE_URL = "https://kolabostudios.com/baptism-photographer-sicklerville"
-const PHONE_DISPLAY = "(856) 595-5203"
 const PHONE_E164 = "+18565955203"
 const EMAIL = "hello@kolabostudios.com"
 const BOOKING_HREF = "/booking?service=baptism2"
@@ -106,11 +105,8 @@ export default function BaptismSicklervillePage() {
             </ul>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link href={BOOKING_HREF} className="inline-flex items-center rounded-md bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:bg-primary/90">
-                Check your date →
+                Book Baptism
               </Link>
-              <span className="text-sm">
-                Or call/text <a className="font-semibold underline" href={`tel:${PHONE_E164}`}>{PHONE_DISPLAY}</a>
-              </span>
             </div>
           </div>
         </div>
@@ -150,11 +146,8 @@ export default function BaptismSicklervillePage() {
           <p className="mb-5 font-sora text-2xl font-bold">Your date may still be open.</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link href={BOOKING_HREF} className="inline-flex items-center rounded-md bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/90">
-              Check your date →
+              Book Baptism
             </Link>
-            <a className="underline" href={`tel:${PHONE_E164}`}>{PHONE_DISPLAY}</a>
-            <span aria-hidden="true">·</span>
-            <a className="underline" href={`mailto:${EMAIL}`}>{EMAIL}</a>
           </div>
         </div>
       </section>
