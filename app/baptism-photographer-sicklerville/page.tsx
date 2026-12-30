@@ -12,13 +12,13 @@ const PHONE_DISPLAY = "(856) 595-5203"
 const PHONE_E164 = "+18565955203"
 const EMAIL = "hello@kolabostudios.com"
 const BOOKING_HREF = "/booking?service=baptism2"
-const PRICE_USD = SERVICES.baptism2.priceUsd // $400 (Price Update #2)
+const PRICE_USD = SERVICES.baptism2.priceUsd // $650 (Dany, Dec 30 2026)
 const DEPOSIT_PCT = 60
 const TOWNS = ["Sicklerville", "Berlin", "Atco", "Williamstown", "Turnersville"]
 
 const TITLE = "Baptism Photographer in Sicklerville, NJ | Kolabo Studios"
 const DESCRIPTION =
-  "Affordable baptism & christening photography in Sicklerville, NJ — full ceremony coverage, family portraits, online gallery. Nou pale Kreyòl. Book Kolabo Studios: (856) 595-5203."
+  "Affordable baptism & christening photography in Sicklerville, NJ — full ceremony coverage, family portraits, online gallery. Book Kolabo Studios: (856) 595-5203."
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -66,7 +66,6 @@ const jsonLd = [
     telephone: PHONE_E164,
     email: EMAIL,
     image: "https://kolabostudios.com/og-share.jpg",
-    knowsLanguage: ["en", "ht", "fr"],
     areaServed: [...TOWNS, "Winslow Township", "Glassboro"].map((name) => ({ "@type": "City", name: `${name}, NJ` })),
     makesOffer: {
       "@type": "Offer",
@@ -114,18 +113,6 @@ export default function BaptismSicklervillePage() {
               </span>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section lang="ht" className="bg-gray-50 px-4 py-12">
-        <div className="mx-auto max-w-3xl">
-          <h2 className="mb-3 font-sora text-2xl font-bold">Nou pale Kreyòl</h2>
-          <p className="leading-relaxed">
-            Nou sèvi fanmi ayisyen nan zòn Sicklerville la. Seremoni an kreyòl, fransè, oswa anglè — nou konprann jou a,
-            nou konprann fanmi an, epi nou kaptire l jan l ye a. Rele nou nan{" "}
-            <a className="font-semibold underline" href={`tel:${PHONE_E164}`}>{PHONE_DISPLAY}</a>, n ap reponn ou an
-            kreyòl si w vle.
-          </p>
         </div>
       </section>
 

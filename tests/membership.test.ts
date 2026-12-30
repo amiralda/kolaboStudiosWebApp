@@ -55,7 +55,7 @@ describe("Decision 1 — $250 per credit, 2 to 6 members, + 2 gifts", () => {
 })
 
 describe("Decision 2 — standard and premium sessions", () => {
-  it.each(["headshots1", "portrait2", "family3", "baptism2", "pet2"])("%s uses one credit, no fee", (k) => {
+  it.each(["headshots1", "portrait2", "family3", "pet2"])("%s uses one credit, no fee", (k) => {
     expect(creditRedemption(C, k).upgradeFeeCents).toBe(0)
     expect(creditRedemption(C, k).use).toBe("standard")
   })
@@ -75,6 +75,13 @@ describe("Decision 2 — standard and premium sessions", () => {
     expect(r.use).toBe("premium")
     expect(r.upgradeFeeCents).toBe(fee)
     expect(r.catalogCents - C.creditPriceCents).toBe(fee)
+  })
+
+  it("baptism2 at $650 (Dec 30 2026) is premium: fee = $650 − credit value", () => {
+    const r = creditRedemption(C, "baptism2")
+    expect(r.catalogCents).toBe(65000)
+    expect(r.use).toBe("premium")
+    expect(r.upgradeFeeCents).toBe(65000 - C.creditPriceCents)
   })
 
   it("weddings and seasonal promos cannot use a credit", () => {

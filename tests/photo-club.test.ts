@@ -81,3 +81,16 @@ describe("Kolabo phone number (Dany, 2026-12-30)", () => {
     expect(hits).toBe("")
   })
 })
+
+describe("Baptism price (Dany, 2026-12-30)", () => {
+  it("is $650 with a 60% deposit ($390) and $260 balance", async () => {
+    const { SERVICES } = await import("../lib/booking-services")
+    expect(SERVICES.baptism2.priceUsd).toBe(650)
+    expect(Math.round(SERVICES.baptism2.priceUsd * 0.6)).toBe(390)
+    expect(SERVICES.baptism2.priceUsd - Math.round(SERVICES.baptism2.priceUsd * 0.6)).toBe(260)
+  })
+  it("the Sicklerville page has no Kreyòl section", () => {
+    const page = readFileSync("app/baptism-photographer-sicklerville/page.tsx", "utf8")
+    expect(page).not.toMatch(/Kreyòl|lang="ht"/)
+  })
+})
