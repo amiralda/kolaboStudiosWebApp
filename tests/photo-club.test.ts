@@ -112,3 +112,13 @@ describe("Baptism page + membership (Dany, 2026-12-30)", () => {
     expect(C.memberDiscountOnUpgradeFees).toBe(false)
   })
 })
+
+describe("Baptism hero + footer phone (Dany, 2026-12-30)", () => {
+  it("baptism page shows the hero image under the H1", () => {
+    const page = readFileSync("app/baptism-photographer-sicklerville/page.tsx", "utf8")
+    expect(page).toContain('src="/images/baptism-hero.webp"')
+  })
+  it("footer shows (856) 462-4062", () => {
+    expect(readFileSync("components/footer.tsx", "utf8")).toContain("(856) 462-4062")
+  })
+})
