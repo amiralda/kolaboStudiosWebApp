@@ -26,7 +26,7 @@ export function SiteBanner({ membershipLive }: { membershipLive: boolean }) {
   }, [membershipLive])
 
   if (kind === 'xmas') return <ChristmasBanner />
-  if (!kind || dismissed || pathname?.startsWith('/family-membership')) return null
+  if (!kind || dismissed || pathname?.startsWith('/family-membership') || pathname?.startsWith('/photo-club')) return null
 
   function dismiss() {
     setDismissed(true)

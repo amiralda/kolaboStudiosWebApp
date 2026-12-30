@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest"
+import { PHOTO_CLUB_CONFIG, KOLABO_CONTACT, formatUsd, spotsLeft } from "../lib/photo-club/config"
+import { PhotoClubWaitlistBody } from "../lib/photo-club/schema"
+import { readFileSync } from "node:fs"
+
+const valid = {
+  fullName: "Test Person",
+  phone: "(856) 555-0100",
+  email: "Test@Example.com",
+  preferredDay: "saturday",
+  referredBy: "",
+  contactConsent: true,
+}
+
+describe("Photo Club config (Dany, 2026-12-28)", () => {
+  it("matches the decided terms", () => {
+    expect(PHOTO_CLUB_CONFIG.priceCents).toBe(9900)
+    expect(PHOTO_CLUB_CONFIG.foundingSpotsTotal).toBe(48)
+    expect(PHOTO_CLUB_CONFIG.cohortCount * PHOTO_CLUB_CONFIG.cohortSize).toBe(48)
+    expect(PHOTO_CLUB_CONFIG.miniSessionsPerYear).toBe(12)
+    expect(PHOTO_CLUB_CONFIG.editedPhotosIncluded).toBe(1)
+    expect(PHOTO_CLUB_CONFIG.extraEditedPhotoCents).toBe(1500)
+    expect(PHOTO_CLUB_CONFIG.referralCreditCents).toBe(2500)
+    expect(formatUsd(PHOTO_CLUB_CONFIG.priceCents)).toBe("$99")
+  })
+
+  it("spots counter comes from one value and is clamped", () => {
+    expect(spotsLeft({ foundingSpotsLeft: 48, foundingSpotsTotal: 48 })).toBe(48)
+    expect(spotsLeft({ foundingSpotsLeft: 12, foundingSpotsTotal: 48 })).toBe(12)
+    expect(spotsLeft({ foundingSpotsLeft: -3, foundingSpotsTotal: 48 })).toBe(0)
+    expect(spotsLeft({ foundingSpotsLeft: 99, foundingSpotsTotal: 48 })).toBe(48)
+  })
+
+  it("uses only Kolabo Studios contact details", () => {
+    expect(KOLABO_CONTACT.phoneDisplay).toBe("(856) 390-2347")
+    expect(KOLABO_CONTACT.email).toBe("hello@kolabostudios.com")
+    const page = readFileSync("app/photo-club/page.tsx", "utf8")
+    expect(page.toLowerCase()).not.toContain("acpay")
+  })
+
+  it("is separate from the Family Membership code", () => {
+    for (const f of ["lib/photo-club/config.ts", "lib/photo-club/flags.ts", "lib/photo-club/schema.ts",
+      "app/photo-club/page.tsx", "app/api/photo-club/waitlist/route.ts"]) {
+      expect(readFileSync(f, "utf8")).not.toMatch(/lib\/membership/)
+    }
+  })
+})
+
+describe("Photo Club waitlist form validation", () => {
+  it("accepts a valid sign-up and normalizes the email", () => {
+    const r = PhotoClubWaitlistBody.safeParse(valid)
+    expect(r.success).toBe(true)
+    if (r.success) expect(r.data.email).toBe("test@example.com")
+  })
+  it("requires name, phone, email and a Club Day", () => {
+    for (const k of ["fullName", "phone", "email", "preferredDay"] as const) {
+      const { [k]: _omit, ...rest } = valid
+      expect(PhotoClubWaitlistBody.safeParse(rest).success).toBe(false)
+    }
+  })
+  it("only allows Saturday, Sunday or either", () => {
+    expect(PhotoClubWaitlistBody.safeParse({ ...valid, preferredDay: "monday" }).success).toBe(false)
+    expect(PhotoClubWaitlistBody.safeParse({ ...valid, preferredDay: "either" }).success).toBe(true)
+  })
+  it("requires contact consent", () => {
+    expect(PhotoClubWaitlistBody.safeParse({ ...valid, contactConsent: false }).success).toBe(false)
+  })
+  it("rejects junk phone numbers and over-long referral names", () => {
+    expect(PhotoClubWaitlistBody.safeParse({ ...valid, phone: "call me maybe" }).success).toBe(false)
+    expect(PhotoClubWaitlistBody.safeParse({ ...valid, referredBy: "x".repeat(101) }).success).toBe(false)
+  })
+})
