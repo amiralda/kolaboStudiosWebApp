@@ -3,6 +3,7 @@
  * Reads from the service_prices DB table (admin-editable).
  * Falls back to the static SERVICES object if the DB is unavailable.
  */
+import { unstable_noStore as noStore } from "next/cache"
 import { SERVICES, type ServiceKey } from "@/lib/booking-services"
 import { createSupabaseServerClient } from "@/lib/database/supabase"
 
@@ -21,6 +22,9 @@ export interface DynamicService {
 
 /** Fetch all services from DB; falls back to static on error. */
 export async function getDynamicServices(): Promise<DynamicService[]> {
+  // Never serve prices from Next's data cache: an admin price change must show
+  // on /pricing and /booking right away (it was stuck on a Dec 24 snapshot).
+  noStore()
   try {
     const supabase = createSupabaseServerClient()
     const { data, error } = await supabase
