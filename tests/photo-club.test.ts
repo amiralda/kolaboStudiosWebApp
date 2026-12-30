@@ -32,7 +32,7 @@ describe("Photo Club config (Dany, 2026-12-28)", () => {
   })
 
   it("uses only Kolabo Studios contact details", () => {
-    expect(KOLABO_CONTACT.phoneDisplay).toBe("(856) 595-5203")
+    expect(KOLABO_CONTACT.phoneDisplay).toBe("(856) 462-4062")
     expect(KOLABO_CONTACT.email).toBe("hello@kolabostudios.com")
     const page = readFileSync("app/photo-club/page.tsx", "utf8")
     expect(page.toLowerCase()).not.toContain("acpay")
@@ -120,5 +120,13 @@ describe("Baptism hero + footer phone (Dany, 2026-12-30)", () => {
   })
   it("footer shows (856) 462-4062", () => {
     expect(readFileSync("components/footer.tsx", "utf8")).toContain("(856) 462-4062")
+  })
+})
+
+describe("Kolabo phone (856) 462-4062 site-wide (Dany, 2026-12-30)", () => {
+  it("no contact surface shows the old number; only the Zelle payment line in /terms keeps 595-5203", async () => {
+    const { execSync } = await import("node:child_process")
+    const hits = execSync("grep -rlE '595[-. )]*5203|5955203' app components lib || true", { encoding: "utf8" }).trim()
+    expect(hits).toBe("app/terms/page.tsx")
   })
 })

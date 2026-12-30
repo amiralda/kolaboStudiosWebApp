@@ -9,7 +9,7 @@ import { SERVICES } from "@/lib/booking-services"
 // testimonials or numbers that are not verified.
 
 const PAGE_URL = "https://kolabostudios.com/baptism-photographer-sicklerville"
-const PHONE_E164 = "+18565955203"
+const PHONE_E164 = "+18564624062"
 const EMAIL = "hello@kolabostudios.com"
 const BOOKING_HREF = "/booking?service=baptism2"
 const PRICE_USD = SERVICES.baptism2.priceUsd // $650 (Dany, Dec 30 2026)
@@ -18,7 +18,7 @@ const TOWNS = ["Sicklerville", "Berlin", "Atco", "Williamstown", "Turnersville"]
 
 const TITLE = "Baptism Photographer in Sicklerville, NJ | Kolabo Studios"
 const DESCRIPTION =
-  "Affordable baptism & christening photography in Sicklerville, NJ — full ceremony coverage, family portraits, online gallery. Book Kolabo Studios: (856) 595-5203."
+  "Affordable baptism & christening photography in Sicklerville, NJ — full ceremony coverage, family portraits, online gallery. Book Kolabo Studios: (856) 462-4062."
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
