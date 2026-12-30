@@ -127,6 +127,24 @@ describe("Kolabo phone (856) 462-4062 site-wide (Dany, 2026-12-30)", () => {
   it("no contact surface shows the old number; only the Zelle payment line in /terms keeps 595-5203", async () => {
     const { execSync } = await import("node:child_process")
     const hits = execSync("grep -rlE '595[-. )]*5203|5955203' app components lib || true", { encoding: "utf8" }).trim()
-    expect(hits).toBe("app/terms/page.tsx")
+    // 595-5203 stays for Zelle (terms), texts and WhatsApp (Dany, Dec 30 2026)
+    expect(hits.split("\n").sort()).toEqual([
+      "app/terms/page.tsx",
+      "components/chat-widget.tsx",
+      "components/contact-fab.tsx",
+      "lib/email/resend-client.ts",
+      "lib/kolabo-knowledge.ts",
+    ])
+  })
+})
+
+describe("Text + WhatsApp keep (856) 595-5203 (Dany, 2026-12-30)", () => {
+  it("SMS and WhatsApp links use 595-5203; calls use 462-4062", () => {
+    for (const f of ["components/contact-fab.tsx", "components/chat-widget.tsx"]) {
+      const src = readFileSync(f, "utf8")
+      expect(src).toContain("+18565955203")
+      expect(src).toContain("+18564624062")
+      expect(src).toMatch(/sms:\$\{TEXT_WA_E164\}/)
+    }
   })
 })

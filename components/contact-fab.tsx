@@ -15,7 +15,10 @@ import { Phone, MessageCircle, MessageSquareText, X, Globe } from "lucide-react"
 // number is the fallback so the buttons never render with an empty number.
 const FALLBACK_PHONE_E164 = "+18564624062";
 const PHONE = process.env.NEXT_PUBLIC_PHONE_E164 || FALLBACK_PHONE_E164;
-const WA_DIGITS = (process.env.NEXT_PUBLIC_WHATSAPP_E164 ?? PHONE).replace(/\D/g, "");
+// Texts (SMS) and WhatsApp stay on (856) 595-5203 for now (Dany, Dec 30 2026);
+// calls use the main number above.
+const TEXT_WA_E164 = process.env.NEXT_PUBLIC_WHATSAPP_E164 || "+18565955203";
+const WA_DIGITS = TEXT_WA_E164.replace(/\D/g, "");
 
 type Lang = "en" | "fr" | "es" | "ht";
 
@@ -61,7 +64,7 @@ export default function ContactFAB() {
   // Prefill encoders
   const encoded = encodeURIComponent(LABELS[lang].intro);
   const telHref = `tel:${PHONE}`;
-  const smsHref = `sms:${PHONE}?&body=${encoded}`;
+  const smsHref = `sms:${TEXT_WA_E164}?&body=${encoded}`;
   const waHref = `https://wa.me/${WA_DIGITS}?text=${encoded}`;
 
   return (
