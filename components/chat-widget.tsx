@@ -11,7 +11,9 @@ interface Message {
 }
 
 const PHONE = process.env.NEXT_PUBLIC_PHONE_E164 || '+18564624062'
-const WA_DIGITS = (process.env.NEXT_PUBLIC_WHATSAPP_E164 ?? PHONE).replace(/\D/g, '')
+// Texts (SMS) and WhatsApp stay on (856) 595-5203 for now (Dany, Dec 30 2026).
+const TEXT_WA_E164 = process.env.NEXT_PUBLIC_WHATSAPP_E164 || '+18565955203'
+const WA_DIGITS = TEXT_WA_E164.replace(/\D/g, '')
 
 // 🎄 Flip to false after Dec 25
 const XMAS = (() => {
@@ -303,7 +305,7 @@ export default function ChatWidget() {
                     <span className="text-[11px] font-semibold text-white">Call</span>
                   </a>
                   <a
-                    href={`sms:${PHONE}?&body=${waIntro}`}
+                    href={`sms:${TEXT_WA_E164}?&body=${waIntro}`}
                     className="flex-1 flex flex-col items-center gap-1 py-2 rounded-xl bg-gray-800 hover:bg-gray-900 active:scale-95 transition-all shadow-sm shadow-gray-200 group"
                   >
                     <span className="relative grid place-items-center">

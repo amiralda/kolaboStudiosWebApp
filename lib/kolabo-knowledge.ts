@@ -25,7 +25,8 @@ export const KOLABO_KNOWLEDGE = `
 ## About Kolabo Studios
 Kolabo Studios is a professional photography studio based in South Jersey (serving NJ, PA, and surrounding areas).
 Owner: AmiralDA
-Phone: (856) 462-4062
+Phone (calls): (856) 462-4062
+Text / WhatsApp: (856) 595-5203
 Website: kolabostudios.com
 Booking: kolabostudios.com/booking
 Contact form: kolabostudios.com/contact

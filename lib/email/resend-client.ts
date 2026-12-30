@@ -938,7 +938,7 @@ export async function sendMembershipWaitlistConfirmation(data: {
           <p>Hi ${first},</p>
           <p>Thank you for saving your family's spot. We'll contact you as soon as enrollment opens, with your plan ready to finish.</p>
           ${summaryHtml}
-          <p>Questions? Just reply to this email, or call or text us at (856) 462-4062.</p>
+          <p>Questions? Just reply to this email, call us at (856) 462-4062, or text or WhatsApp (856) 595-5203.</p>
           <p style="margin-top:28px">With gratitude,<br/>The Kolabo Studios team</p>
           <p style="color:#999;font-size:12px;margin-top:28px">You received this because you joined the Kolabo Family Membership waitlist at kolabostudios.com. Reply "remove" to be taken off the list.</p>
         </div>`,
