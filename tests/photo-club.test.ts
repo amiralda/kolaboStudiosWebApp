@@ -32,7 +32,7 @@ describe("Photo Club config (Dany, 2026-12-28)", () => {
   })
 
   it("uses only Kolabo Studios contact details", () => {
-    expect(KOLABO_CONTACT.phoneDisplay).toBe("(856) 390-2347")
+    expect(KOLABO_CONTACT.phoneDisplay).toBe("(856) 595-5203")
     expect(KOLABO_CONTACT.email).toBe("hello@kolabostudios.com")
     const page = readFileSync("app/photo-club/page.tsx", "utf8")
     expect(page.toLowerCase()).not.toContain("acpay")
@@ -68,5 +68,16 @@ describe("Photo Club waitlist form validation", () => {
   it("rejects junk phone numbers and over-long referral names", () => {
     expect(PhotoClubWaitlistBody.safeParse({ ...valid, phone: "call me maybe" }).success).toBe(false)
     expect(PhotoClubWaitlistBody.safeParse({ ...valid, referredBy: "x".repeat(101) }).success).toBe(false)
+  })
+})
+
+describe("Kolabo phone number (Dany, 2026-12-30)", () => {
+  it("the site never shows the AcPay WhatsApp line", async () => {
+    const { execSync } = await import("node:child_process")
+    const hits = execSync(
+      "grep -rlE '390[-. )]*2347|3902347' app components lib README.md || true",
+      { encoding: "utf8" },
+    ).trim()
+    expect(hits).toBe("")
   })
 })

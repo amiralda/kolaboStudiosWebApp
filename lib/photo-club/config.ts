@@ -48,8 +48,8 @@ export type CohortDay = (typeof PHOTO_CLUB_CONFIG.cohortDayOptions)[number]["val
 
 /** Kolabo Studios contact info — the ONLY contact details used for the club. */
 export const KOLABO_CONTACT = {
-  phoneDisplay: "(856) 390-2347",
-  phoneHref: "tel:+18563902347",
+  phoneDisplay: "(856) 595-5203",
+  phoneHref: "tel:+18565955203",
   email: "hello@kolabostudios.com",
 } as const
 
