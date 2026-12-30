@@ -21,5 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/contact`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/pricing`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE_URL}/booking`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
+    // SEO landing page — not in the main menu (Dany, Option 2, Dec 30 2026)
+    { url: `${SITE_URL}/baptism-photographer-sicklerville`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
   ]
 }
