@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
-import { KOLABO_CONTACT, PHOTO_CLUB_CONFIG as C, formatUsd, spotsLeft } from "@/lib/photo-club/config"
+import { KOLABO_CONTACT, PHOTO_CLUB_CONFIG as C, formatUsd } from "@/lib/photo-club/config"
 import { isPhotoClubVisible } from "@/lib/photo-club/flags"
 import { PhotoClubWaitlistForm } from "@/components/photo-club/waitlist-form"
 
@@ -18,16 +18,10 @@ export default function PhotoClubPage({ searchParams }: { searchParams?: { src?:
   const rawSrc = Array.isArray(searchParams?.src) ? searchParams?.src[0] : searchParams?.src
   const source = rawSrc && /^[a-z0-9_-]{1,30}$/i.test(rawSrc) ? rawSrc.toLowerCase() : "direct"
 
-  const left = spotsLeft()
-  const full = left === 0
   const price = formatUsd(C.priceCents)
 
   return (
     <main className="min-h-screen bg-gray-50 pt-20">
-      <div className="border-b border-amber-300 bg-amber-100 px-4 py-2 text-center text-sm text-amber-900">
-        Waitlist only. Enrollment is not open yet and no payment is taken.
-      </div>
-
       {/* Hero */}
       <section className="border-b bg-white px-4 py-12 text-center">
         <div className="mx-auto max-w-2xl">
@@ -40,18 +34,6 @@ export default function PhotoClubPage({ searchParams }: { searchParams?: { src?:
             {price}
             <span className="text-lg font-medium text-muted-foreground"> / year</span>
           </p>
-          <p className="mt-1 text-sm text-muted-foreground">Paid once, when enrollment opens. Nothing to pay today.</p>
-
-          <div className="mx-auto mt-6 max-w-sm rounded-xl border bg-gray-50 p-4" aria-live="polite">
-            <p className="text-sm font-semibold uppercase tracking-wide">Founding cohort — {C.foundingSpotsTotal} spots</p>
-            <p className="mt-1 text-2xl font-bold text-primary">
-              {full ? "Founding cohort is full" : `${left} of ${C.foundingSpotsTotal} spots left`}
-            </p>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-gray-200" aria-hidden="true">
-              <div className="h-full bg-primary" style={{ width: `${((C.foundingSpotsTotal - left) / C.foundingSpotsTotal) * 100}%` }} />
-            </div>
-            {full && <p className="mt-2 text-xs text-muted-foreground">Join the waitlist to hear about the next group.</p>}
-          </div>
         </div>
       </section>
 
@@ -113,13 +95,11 @@ export default function PhotoClubPage({ searchParams }: { searchParams?: { src?:
                   photos or prints. It is not cash.
                 </li>
                 <li>
-                  <strong>Payment:</strong> the membership is {price} per year, paid upfront when enrollment opens.
-                  Joining the waitlist is free and does not commit you to anything.
+                  <strong>Payment:</strong> the membership is {price} per year, paid upfront.
                 </li>
               </ul>
               <p className="mt-4 text-xs text-muted-foreground">
-                The full terms will be shared before enrollment opens. The Kolabo Photo Club is separate from the
-                Kolabo Family Membership.
+                The Kolabo Photo Club is separate from the Kolabo Family Membership.
               </p>
             </div>
           </div>
@@ -127,7 +107,7 @@ export default function PhotoClubPage({ searchParams }: { searchParams?: { src?:
           {/* Form */}
           <aside id="join" className="h-fit rounded-xl border bg-white p-6 lg:sticky lg:top-24">
             <h2 className="mb-1 font-sora text-xl font-bold">Join the waitlist</h2>
-            <p className="mb-4 text-sm text-muted-foreground">Save your interest in a founding spot. We&apos;ll contact you before enrollment opens.</p>
+            <p className="mb-4 text-sm text-muted-foreground">Save your interest in a founding spot. We&apos;ll be in touch.</p>
             <PhotoClubWaitlistForm dayOptions={C.cohortDayOptions} source={source} />
             <div className="mt-6 border-t pt-4 text-sm">
               <p className="font-medium">Questions?</p>

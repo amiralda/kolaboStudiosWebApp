@@ -53,9 +53,7 @@ export function PhotoClubWaitlistForm({ dayOptions, source }: { dayOptions: read
     return (
       <div role="status" className="rounded-xl border border-green-200 bg-green-50 p-6 text-center">
         <p className="text-lg font-semibold text-green-900">You&apos;re on the Photo Club waitlist.</p>
-        <p className="mt-2 text-sm text-green-800">
-          No payment has been taken. We&apos;ll contact you before enrollment opens.
-        </p>
+        <p className="mt-2 text-sm text-green-800">We&apos;ll be in touch soon.</p>
       </div>
     )
   }
@@ -121,7 +119,6 @@ export function PhotoClubWaitlistForm({ dayOptions, source }: { dayOptions: read
       <Button type="submit" className="w-full" disabled={status === "sending"}>
         {status === "sending" ? "Saving your spot…" : "Join the waitlist"}
       </Button>
-      <p className="text-center text-xs text-muted-foreground">No payment today. Enrollment is not open yet.</p>
     </form>
   )
 }
