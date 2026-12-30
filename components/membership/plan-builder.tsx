@@ -363,7 +363,7 @@ export function PlanBuilder({ allowDatePreview = false, source = "direct" }: { a
                 your date is confirmed when you book.
               </p>
               <p className="text-sm text-muted-foreground mb-6">
-                Headshots, portrait, family, baptism and pet sessions are fully included. Other sessions use one membership
+                Headshots, portrait, family and pet sessions are fully included. Other sessions use one membership
                 session plus an upgrade fee (the difference in price). Weddings are not included.
               </p>
               <div className="space-y-3">

@@ -103,7 +103,7 @@ const CREDIT_USE: Record<ServiceKey, CreditUse> = {
   headshots1: "standard",
   portrait2: "standard",
   family3: "standard",
-  baptism2: "standard",
+  baptism2: "premium", // $650 since Dec 30 2026: above the standard-session limit
   pet2: "standard",
   birthday4: "premium",
   newborn2: "premium",

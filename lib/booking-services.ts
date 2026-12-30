@@ -45,7 +45,7 @@ export const SERVICES = {
   headshots1: { label: "Headshots (1h)", name: "Headshots", hours: 1, priceUsd: 250, category: "Professional" },
   event4: { label: "Event Coverage (4h)", name: "Event Coverage", hours: 4, priceUsd: 1200, category: "Specialty" },
   couples4: { label: "Couples / Anniversary (4h)", name: "Couples / Anniversary", hours: 4, priceUsd: 650, category: "Life Events" },
-  baptism2: { label: "Baptism / Christening (2h)", name: "Baptism / Christening", hours: 2, priceUsd: 400, category: "Life Events" },
+  baptism2: { label: "Baptism / Christening (2h)", name: "Baptism / Christening", hours: 2, priceUsd: 650, category: "Life Events" },
   boudoir2: { label: "Boudoir (2h)", name: "Boudoir", hours: 2, priceUsd: 500, category: "Specialty" },
   corporate2: { label: "Corporate / Business (2h)", name: "Corporate / Business", hours: 2, priceUsd: 600, category: "Professional" },
   realestate2: { label: "Real Estate — Full Media Package (listing photos + drone + 2D floor plan + social clip)", name: "Real Estate Full Media Package", hours: 2, priceUsd: 650, category: "Professional" },
