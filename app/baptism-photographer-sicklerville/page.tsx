@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import { SERVICES } from "@/lib/booking-services"
 
@@ -89,6 +90,15 @@ export default function BaptismSicklervillePage() {
       <section className="px-4 py-12 sm:py-16">
         <div className="mx-auto max-w-3xl">
           <h1 className="mb-6 font-sora text-3xl font-bold sm:text-5xl">Baptism Photographer in Sicklerville, NJ</h1>
+          <Image
+            src="/images/baptism-hero.webp"
+            alt="Parents holding their baby at the baptismal font while the priest pours water during a church baptism"
+            width={1600}
+            height={750}
+            priority
+            sizes="(min-width: 768px) 768px, 100vw"
+            className="mb-8 h-auto w-full rounded-xl object-cover"
+          />
           <p className="text-lg leading-relaxed text-muted-foreground">
             Your child&apos;s baptism is a once-in-a-lifetime day for your family and your church. Kolabo Studios
             photographs baptisms and christenings in Sicklerville and the surrounding Winslow Township area — the full
