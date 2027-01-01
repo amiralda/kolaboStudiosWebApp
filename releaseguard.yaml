@@ -15,3 +15,70 @@ exceptions:
       literal anywhere in the file.
     owner: dany.augustin@kolabostudios.com
     expires: 2028-01-01
+
+  - id: domutils-ghsa-42h4
+    fingerprint: "RGF-7cd43577b5cf"
+    path: "package-lock.json"
+    justification: >
+      Accepted risk. domutils 3.2.2 (GHSA-42h4-gpjh-8xhf) cannot be upgraded:
+      the 4.x override breaks the production build because @react-email/render
+      -> html-to-text -> htmlparser2 relies on adapter.isTag(), removed in
+      domutils 4.x. The vulnerable functions only process HTML this app
+      generates itself for outbound email; no user-supplied HTML is ever
+      parsed server-side, so the DoS path is unreachable. Revisit when
+      @react-email/render upgrades its htmlparser2 dependency.
+    owner: dany.augustin@kolabostudios.com
+    expires: 2027-07-01
+
+  - id: domutils-ghsa-67qx
+    fingerprint: "RGF-c79971f4bb62"
+    path: "package-lock.json"
+    justification: >
+      Accepted risk — same root cause as domutils-ghsa-42h4: domutils 4.x
+      breaks the email-render build (htmlparser2 adapter API), and the
+      getFeed() path flagged by GHSA-67qx-9g9r-35qr is never exercised;
+      this app parses no feeds and no user-supplied HTML server-side.
+    owner: dany.augustin@kolabostudios.com
+    expires: 2027-07-01
+
+  - id: domutils-ghsa-5pwf
+    fingerprint: "RGF-1a223b458a27"
+    path: "package-lock.json"
+    justification: >
+      Accepted risk — same root cause as domutils-ghsa-42h4: domutils 4.x
+      breaks the email-render build; findOne/existsOne/getElementById only
+      run on app-generated email HTML, never on attacker-controlled input
+      (GHSA-5pwf-qwq7-cwxj).
+    owner: dany.augustin@kolabostudios.com
+    expires: 2027-07-01
+
+  - id: domutils-ghsa-f3vc
+    fingerprint: "RGF-a29029f34369"
+    path: "package-lock.json"
+    justification: >
+      Accepted risk — same root cause as domutils-ghsa-42h4: domutils 4.x
+      breaks the email-render build; the text-extraction path flagged by
+      GHSA-f3vc-4w2g-4762 only processes app-generated email HTML.
+    owner: dany.augustin@kolabostudios.com
+    expires: 2027-07-01
+
+  - id: domutils-ghsa-pvqx
+    fingerprint: "RGF-232288ecf6c5"
+    path: "package-lock.json"
+    justification: >
+      Accepted risk — same root cause as domutils-ghsa-42h4: domutils 4.x
+      breaks the email-render build; the position-comparison path flagged
+      by GHSA-pvqx-4ghw-x6gp only runs on app-generated email HTML.
+    owner: dany.augustin@kolabostudios.com
+    expires: 2027-07-01
+
+  - id: domutils-ghsa-qx47
+    fingerprint: "RGF-7f87fb74f158"
+    path: "package-lock.json"
+    justification: >
+      Accepted risk — same root cause as domutils-ghsa-42h4: domutils 4.x
+      breaks the email-render build; find()/findAll() flagged by
+      GHSA-qx47-vpjg-465w only run on app-generated email HTML, never on
+      attacker-controlled documents.
+    owner: dany.augustin@kolabostudios.com
+    expires: 2027-07-01
