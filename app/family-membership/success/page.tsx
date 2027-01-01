@@ -1,10 +1,10 @@
 "use client"
-import { useEffect, useState } from "react"
+import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { CheckCircle, Calendar, Mail, Phone } from "lucide-react"
 
-export default function MembershipSuccessPage() {
+function SuccessContent() {
   const params = useSearchParams()
   const sessionId = params.get("session_id")
   const [mounted, setMounted] = useState(false)
@@ -73,5 +73,17 @@ export default function MembershipSuccessPage() {
         </div>
       </div>
     </main>
+  )
+}
+
+export default function MembershipSuccessPage() {
+  return (
+    <Suspense fallback={
+      <main className="pt-24 min-h-screen bg-gray-50 px-4 flex items-center justify-center">
+        <div className="text-muted-foreground">Loading…</div>
+      </main>
+    }>
+      <SuccessContent />
+    </Suspense>
   )
 }
