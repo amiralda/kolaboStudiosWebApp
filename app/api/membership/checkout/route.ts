@@ -30,7 +30,7 @@ const Body = z.object({
   smsConsent: z.boolean().default(false),
   marketingConsent: z.boolean().default(false),
   source: z.string().regex(/^[a-z0-9_-]{1,30}$/i).optional(),
-  contactConsent: z.literal(true, { errorMap: () => ({ message: "Please agree to be contacted." }) }),
+  contactConsent: z.literal(true, { error: "Please agree to be contacted." }),
   company: z.string().max(100).optional(), // honeypot
 })
 

@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
     const parsed = InviteSchema.safeParse(body)
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.errors[0]?.message ?? "Invalid request" },
+        { error: parsed.error.issues[0]?.message ?? "Invalid request" },
         { status: 400 }
       )
     }

@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, status, role: finalRole })
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return NextResponse.json({ error: err.errors[0]?.message ?? "Invalid input." }, { status: 400 })
+      return NextResponse.json({ error: err.issues[0]?.message ?? "Invalid input." }, { status: 400 })
     }
     console.error("signup error:", err)
     return NextResponse.json({ error: "Something went wrong." }, { status: 500 })

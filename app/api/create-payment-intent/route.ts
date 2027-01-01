@@ -47,14 +47,14 @@ export async function POST(request: NextRequest) {
       ErrorHandler.log({
         type: ErrorType.VALIDATION,
         message: 'Invalid payment intent request',
-        details: validationResult.error.errors,
+        details: validationResult.error.issues,
         timestamp: new Date().toISOString(),
       })
 
       return NextResponse.json(
         { 
           error: 'Invalid request data', 
-          details: validationResult.error.errors 
+          details: validationResult.error.issues 
         },
         { status: 400 }
       )

@@ -33,7 +33,7 @@ function getSigningSecret(): string {
 function log(label: string, data?: unknown) {
   try {
     console.log(`[stripe:webhook] ${label}`, data ?? "")
-  } catch {}
+  } catch { /* suppress errors inside the log helper itself */ }
 }
 
 async function handleMembershipCheckoutCompleted(session: Stripe.Checkout.Session) {

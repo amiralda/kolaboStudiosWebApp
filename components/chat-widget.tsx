@@ -98,7 +98,7 @@ export default function ChatWidget() {
   useEffect(() => {
     if (open) { setShowTeaser(false); return }
     let dismissed = false
-    try { dismissed = sessionStorage.getItem(TEASER_KEY) === '1' } catch {}
+    try { dismissed = sessionStorage.getItem(TEASER_KEY) === '1' } catch { /* unavailable in private mode */ }
     if (dismissed) return
     const t = setTimeout(() => setShowTeaser(true), TEASER_DELAY_MS)
     return () => clearTimeout(t)
@@ -106,7 +106,7 @@ export default function ChatWidget() {
 
   function dismissTeaser() {
     setShowTeaser(false)
-    try { sessionStorage.setItem(TEASER_KEY, '1') } catch {}
+    try { sessionStorage.setItem(TEASER_KEY, '1') } catch { /* unavailable in private mode */ }
   }
 
   function openChat() {

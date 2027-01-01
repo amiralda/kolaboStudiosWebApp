@@ -22,7 +22,7 @@ export function ChristmasBanner() {
 
   function dismiss() {
     setVisible(false)
-    try { localStorage.setItem('xmas-banner-dismissed', '1') } catch {}
+    try { localStorage.setItem('xmas-banner-dismissed', '1') } catch { /* unavailable in private mode */ }
   }
 
   return (

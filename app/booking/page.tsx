@@ -53,7 +53,7 @@ function BookingForm() {
   React.useEffect(() => {
     fetch("/api/services").then(r => r.json()).then(data => {
       if (data?.services) setDynamicServices(data.services.map((s: { key: string; label: string; price_usd?: number; priceUsd?: number; hours: number }) => ({ key: s.key, label: s.label, priceUsd: s.price_usd ?? s.priceUsd ?? 0, hours: s.hours })))
-    }).catch(() => {})
+    }).catch((e: unknown) => { console.warn('[booking] could not load dynamic prices, using static fallback:', e instanceof Error ? e.message : String(e)) })
   }, []);
 
   const serviceList = dynamicServices ?? Object.entries(SERVICES).map(([key, s]) => ({ key, label: s.label, priceUsd: s.priceUsd, hours: s.hours }));
@@ -98,7 +98,7 @@ function BookingForm() {
       .then((data) => {
         if (Array.isArray(data?.dates)) setBookedDates(data.dates);
       })
-      .catch(() => {});
+      .catch((e: unknown) => { console.warn('[booking] could not load booked dates:', e instanceof Error ? e.message : String(e)) });
   }, []);
 
   function handleDateChange(value: string) {

@@ -54,8 +54,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (err) {
-    if (err instanceof z.ZodError) return NextResponse.json({ error: err.errors[0]?.message }, { status: 400 })
-    console.error("reset-password error:", err)
+    if (err instanceof z.ZodError) return NextResponse.json({ error: err.issues[0]?.message }, { status: 400 })
+    console.error("reset-password error:", err instanceof Error ? err.message : String(err))
     return NextResponse.json({ error: "Something went wrong." }, { status: 500 })
   }
 }

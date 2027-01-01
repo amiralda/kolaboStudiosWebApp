@@ -71,7 +71,7 @@ const STORAGE_KEY = "kolabo_session_plan"
 function savePlan(plan: SessionPlan) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(plan))
-  } catch {}
+  } catch { /* unavailable in private mode or when storage is full */ }
 }
 
 function loadPlan(): SessionPlan | null {
@@ -337,7 +337,7 @@ function SummaryStep({
       setCopied(true)
       trackSessionPlanShared('clipboard')
       setTimeout(() => setCopied(false), 2000)
-    } catch {}
+    } catch { /* clipboard access denied or unavailable */ }
   }
 
   function handleWhatsApp() {

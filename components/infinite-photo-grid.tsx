@@ -29,7 +29,7 @@ function toggleStoredFavorite(id: string): string[] {
     const raw = localStorage.getItem(STORAGE_KEY)
     const plan = raw ? JSON.parse(raw) : {}
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...plan, favoritePhotoIds: next }))
-  } catch {}
+  } catch { /* unavailable in private mode or when storage is full */ }
   return next
 }
 

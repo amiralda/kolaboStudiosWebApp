@@ -37,7 +37,7 @@ const Body = z.object({
     .array(z.object({ occasion: z.string().max(40), month: z.number().int().min(0).max(11).nullable() }))
     .max(10)
     .optional(),
-  contactConsent: z.literal(true, { errorMap: () => ({ message: "Please agree to be contacted about the membership." }) }),
+  contactConsent: z.literal(true, { error: "Please agree to be contacted about the membership." }),
   marketingConsent: z.boolean().default(false),
   // Separate, explicit opt-in to text messages (needs a phone number).
   smsConsent: z.boolean().default(false),

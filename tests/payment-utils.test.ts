@@ -172,7 +172,7 @@ describe("contact form validation (validateContactForm)", () => {
     const result = validateContactForm({ ...valid, email: "bad" })
     expect(result.success).toBe(false)
     if (!result.success) {
-      expect(result.error.errors.length).toBeGreaterThan(0)
+      expect(result.error.issues.length).toBeGreaterThan(0)
     }
   })
 })

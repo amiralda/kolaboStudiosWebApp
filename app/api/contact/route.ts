@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     const parsed = ContactRequestSchema.safeParse(body)
 
     if (!parsed.success) {
-      const firstError = parsed.error.errors[0]?.message ?? "Invalid request"
+      const firstError = parsed.error.issues[0]?.message ?? "Invalid request"
       return NextResponse.json(
         { error: firstError },
         { status: 400, headers: corsHeaders }

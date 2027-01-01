@@ -28,7 +28,7 @@ function loadAssignments(): Record<string, Variant> {
 function saveAssignments(assignments: Record<string, Variant>) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(assignments))
-  } catch {}
+  } catch { /* unavailable in private mode or when storage is full */ }
 }
 
 /**

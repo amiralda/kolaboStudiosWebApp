@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
     })
     return response
   } catch (err) {
-    if (err instanceof z.ZodError) return NextResponse.json({ error: err.errors[0]?.message }, { status: 400 })
+    if (err instanceof z.ZodError) return NextResponse.json({ error: err.issues[0]?.message }, { status: 400 })
     console.error("portal setup error:", err)
     return NextResponse.json({ error: "Something went wrong." }, { status: 500 })
   }
