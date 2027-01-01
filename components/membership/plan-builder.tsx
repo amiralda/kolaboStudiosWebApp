@@ -83,8 +83,9 @@ export function PlanBuilder({ allowDatePreview = false, source = "direct" }: { a
   const [d, setD] = useState<Draft>(initialDraft)
   const [restored, setRestored] = useState(false)
   const [serverCheck, setServerCheck] = useState<
-    { state: "idle" | "loading" } | { state: "ok"; matches: boolean; quoteId: string | null } | { state: "error"; message: string }
+    { state: "idle" | "loading" } | { state: "ok"; matches: boolean; quoteId: string | null; quoteToken: string | null; paymentsEnabled: boolean } | { state: "error"; message: string }
   >({ state: "idle" })
+  const [enrollState, setEnrollState] = useState<{ state: "idle" | "sending" } | { state: "error"; message: string }>({ state: "idle" })
   const [wl, setWl] = useState({ fullName: "", email: "", phone: "", contactPreference: "email", contactConsent: false, marketingConsent: false, smsConsent: false, company: "" })
   const [wlState, setWlState] = useState<{ state: "idle" | "sending" | "done" } | { state: "error"; message: string }>({ state: "idle" })
 
@@ -188,6 +189,8 @@ export function PlanBuilder({ allowDatePreview = false, source = "direct" }: { a
         state: "ok",
         matches: s.contractTotalCents === quote.contractTotalCents && s.depositCents === quote.depositCents && s.schedule.length === quote.schedule.length,
         quoteId: json.quoteId,
+        quoteToken: json.quoteToken ?? null,
+        paymentsEnabled: json.paymentsEnabled === true,
       })
     } catch {
       setServerCheck({ state: "error", message: "Network error" })
@@ -224,6 +227,60 @@ export function PlanBuilder({ allowDatePreview = false, source = "direct" }: { a
       setWlState({ state: "done" })
     } catch {
       setWlState({ state: "error", message: "Network error. Please try again." })
+    }
+  }
+
+  async function startEnrollment(e: React.FormEvent) {
+    e.preventDefault()
+    if (!quote) return
+    setEnrollState({ state: "sending" })
+    try {
+      // Step 1: Get a fresh signed quote token from the server
+      const quoteRes = await fetch("/api/membership/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          members: d.members,
+          settlementOptionId: quote.settlement.id,
+          paymentMethod: d.paymentMethod,
+          addOns: addOnInput,
+          depositCents: quote.depositCents,
+          previewEnrollmentDate: allowDatePreview && d.previewMonth != null ? enrollmentDate : undefined,
+        }),
+      })
+      const quoteJson = await quoteRes.json().catch(() => ({}))
+      if (!quoteRes.ok || !quoteJson.quoteToken) {
+        setEnrollState({ state: "error", message: quoteJson.error ?? "Could not generate quote. Please try again." })
+        return
+      }
+
+      // Step 2: Create Stripe checkout session with the signed token
+      const checkoutRes = await fetch("/api/membership/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          quoteToken: quoteJson.quoteToken,
+          fullName: wl.fullName,
+          email: wl.email,
+          phone: wl.phone || undefined,
+          contactPreference: wl.contactPreference,
+          smsConsent: wl.smsConsent && !!wl.phone.trim(),
+          marketingConsent: wl.marketingConsent,
+          source,
+          contactConsent: true,
+          company: wl.company,
+        }),
+      })
+      const checkoutJson = await checkoutRes.json().catch(() => ({}))
+      if (!checkoutRes.ok || !checkoutJson.url) {
+        setEnrollState({ state: "error", message: checkoutJson.error ?? "Could not start checkout. Please try again." })
+        return
+      }
+
+      // Step 3: Redirect to Stripe hosted checkout page
+      window.location.href = checkoutJson.url
+    } catch {
+      setEnrollState({ state: "error", message: "Network error. Please try again." })
     }
   }
 
@@ -662,13 +719,16 @@ export function PlanBuilder({ allowDatePreview = false, source = "direct" }: { a
                 what you paid, the deposit is kept, and the rest is refunded. Full terms will be shown before enrollment.
               </p>
 
-              <div className="rounded-xl border-2 border-primary/30 bg-primary/5 p-4 mb-4">
-                <h3 className="font-semibold mb-1">Enrollment opens soon — save your family&apos;s spot</h3>
-                <p className="text-sm text-muted-foreground mb-3">No payment today. We&apos;ll email you a confirmation now and contact you when enrollment opens, with this plan ready.</p>
-                {wlState.state === "done" ? (
-                  <p className="font-medium" role="status">You&apos;re on the list. Check your email for your confirmation.</p>
-                ) : (
-                  <form onSubmit={joinWaitlist} className="grid sm:grid-cols-2 gap-3">
+              {C.approved ? (
+                /* ── ENROLLMENT FORM (payments open) ── */
+                <div className="rounded-xl border-2 border-green-300 bg-green-50 p-4 mb-4">
+                  <h3 className="font-semibold mb-1 text-green-900">Enroll your family today</h3>
+                  <p className="text-sm text-green-800 mb-1">
+                    Deposit: <strong>{quote ? formatCents(quote.depositCents) : "…"}</strong> — non-refundable.
+                    {quote && quote.schedule.length > 1 && ` Balance: ${formatCents(quote.contractTotalCents - quote.depositCents)} in ${quote.schedule.length - 1} monthly payments.`}
+                  </p>
+                  <p className="text-sm text-green-700 mb-3">You will be redirected to Stripe to complete payment securely.</p>
+                  <form onSubmit={startEnrollment} className="grid sm:grid-cols-2 gap-3">
                     <label className="text-sm">Full name
                       <input required maxLength={100} className="mt-1 w-full rounded-md border px-3 py-2" value={wl.fullName} onChange={(e) => setWl({ ...wl, fullName: e.target.value })} />
                     </label>
@@ -690,14 +750,13 @@ export function PlanBuilder({ allowDatePreview = false, source = "direct" }: { a
                     </div>
                     <label className="text-sm sm:col-span-2 flex gap-2 items-start">
                       <input type="checkbox" required className="mt-1" checked={wl.contactConsent} onChange={(e) => setWl({ ...wl, contactConsent: e.target.checked })} />
-                      <span>Contact me about the Kolabo Family Membership and when enrollment opens.</span>
+                      <span>I want to enroll in the Kolabo Family Membership and agree to be contacted about my plan.</span>
                     </label>
                     {wl.phone.trim() && (
                       <label className="text-sm sm:col-span-2 flex gap-2 items-start">
                         <input type="checkbox" className="mt-1" checked={wl.smsConsent} onChange={(e) => setWl({ ...wl, smsConsent: e.target.checked })} />
                         <span>
-                          Text me updates about my membership at this number (optional). Message frequency varies. Msg &amp; data rates may
-                          apply. Reply STOP to opt out, HELP for help.
+                          Text me updates about my membership at this number (optional). Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out.
                         </span>
                       </label>
                     )}
@@ -706,17 +765,71 @@ export function PlanBuilder({ allowDatePreview = false, source = "direct" }: { a
                       <span>Also send me Kolabo Studios news and offers (optional).</span>
                     </label>
                     <div className="sm:col-span-2 flex flex-wrap gap-3 items-center">
-                      <Button type="submit" disabled={wlState.state === "sending"}>
-                        {wlState.state === "sending" ? "Saving…" : "Join the waitlist"}
+                      <Button type="submit" disabled={enrollState.state === "sending" || !quote} className="bg-green-700 hover:bg-green-800 text-white">
+                        {enrollState.state === "sending" ? "Redirecting to payment…" : `Pay Deposit${quote ? ` — ${formatCents(quote.depositCents)}` : ""}`}
                       </Button>
                       <Button asChild variant="ghost">
                         <a href={talkHref} target={whatsapp ? "_blank" : undefined} rel="noopener noreferrer">Talk to Kolabo Studios</a>
                       </Button>
                     </div>
-                    {wlState.state === "error" && <p className="text-sm text-red-600 sm:col-span-2" role="alert">{wlState.message}</p>}
+                    {enrollState.state === "error" && <p className="text-sm text-red-600 sm:col-span-2" role="alert">{enrollState.message}</p>}
                   </form>
-                )}
-              </div>
+                </div>
+              ) : (
+                /* ── WAITLIST FORM (payments not yet open) ── */
+                <div className="rounded-xl border-2 border-primary/30 bg-primary/5 p-4 mb-4">
+                  <h3 className="font-semibold mb-1">Enrollment opens soon — save your family&apos;s spot</h3>
+                  <p className="text-sm text-muted-foreground mb-3">No payment today. We&apos;ll email you a confirmation now and contact you when enrollment opens, with this plan ready.</p>
+                  {wlState.state === "done" ? (
+                    <p className="font-medium" role="status">You&apos;re on the list. Check your email for your confirmation.</p>
+                  ) : (
+                    <form onSubmit={joinWaitlist} className="grid sm:grid-cols-2 gap-3">
+                      <label className="text-sm">Full name
+                        <input required maxLength={100} className="mt-1 w-full rounded-md border px-3 py-2" value={wl.fullName} onChange={(e) => setWl({ ...wl, fullName: e.target.value })} />
+                      </label>
+                      <label className="text-sm">Email
+                        <input required type="email" maxLength={254} className="mt-1 w-full rounded-md border px-3 py-2" value={wl.email} onChange={(e) => setWl({ ...wl, email: e.target.value })} />
+                      </label>
+                      <label className="text-sm">Phone (optional)
+                        <input type="tel" maxLength={20} className="mt-1 w-full rounded-md border px-3 py-2" value={wl.phone} onChange={(e) => setWl({ ...wl, phone: e.target.value })} />
+                      </label>
+                      <label className="text-sm">Best way to reach you
+                        <select className="mt-1 w-full rounded-md border px-3 py-2" value={wl.contactPreference} onChange={(e) => setWl({ ...wl, contactPreference: e.target.value })}>
+                          <option value="email">Email</option>
+                          <option value="sms">Text message</option>
+                          <option value="whatsapp">WhatsApp</option>
+                        </select>
+                      </label>
+                      <div aria-hidden="true" style={{ display: "none" }}>
+                        <label>Company<input tabIndex={-1} autoComplete="off" value={wl.company} onChange={(e) => setWl({ ...wl, company: e.target.value })} /></label>
+                      </div>
+                      <label className="text-sm sm:col-span-2 flex gap-2 items-start">
+                        <input type="checkbox" required className="mt-1" checked={wl.contactConsent} onChange={(e) => setWl({ ...wl, contactConsent: e.target.checked })} />
+                        <span>Contact me about the Kolabo Family Membership and when enrollment opens.</span>
+                      </label>
+                      {wl.phone.trim() && (
+                        <label className="text-sm sm:col-span-2 flex gap-2 items-start">
+                          <input type="checkbox" className="mt-1" checked={wl.smsConsent} onChange={(e) => setWl({ ...wl, smsConsent: e.target.checked })} />
+                          <span>Text me updates about my membership at this number (optional). Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.</span>
+                        </label>
+                      )}
+                      <label className="text-sm sm:col-span-2 flex gap-2 items-start">
+                        <input type="checkbox" className="mt-1" checked={wl.marketingConsent} onChange={(e) => setWl({ ...wl, marketingConsent: e.target.checked })} />
+                        <span>Also send me Kolabo Studios news and offers (optional).</span>
+                      </label>
+                      <div className="sm:col-span-2 flex flex-wrap gap-3 items-center">
+                        <Button type="submit" disabled={wlState.state === "sending"}>
+                          {wlState.state === "sending" ? "Saving…" : "Join the waitlist"}
+                        </Button>
+                        <Button asChild variant="ghost">
+                          <a href={talkHref} target={whatsapp ? "_blank" : undefined} rel="noopener noreferrer">Talk to Kolabo Studios</a>
+                        </Button>
+                      </div>
+                      {wlState.state === "error" && <p className="text-sm text-red-600 sm:col-span-2" role="alert">{wlState.message}</p>}
+                    </form>
+                  )}
+                </div>
+              )}
 
               <div className="flex flex-wrap gap-3 items-center">
                 <Button type="button" variant="outline" size="sm" onClick={verifyOnServer} disabled={serverCheck.state === "loading"}>
@@ -769,7 +882,7 @@ export function PlanBuilder({ allowDatePreview = false, source = "direct" }: { a
             )}
           </dl>
         )}
-        <p className="text-[11px] text-muted-foreground mt-3">Pricing {C.version}. Enrollment not open yet.</p>
+        <p className="text-[11px] text-muted-foreground mt-3">Pricing {C.version}. {C.approved ? "Enrollment open." : "Enrollment not open yet."}</p>
       </aside>
     </div>
   )

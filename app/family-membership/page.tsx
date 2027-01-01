@@ -9,8 +9,7 @@ export const metadata: Metadata = {
   title: "Kolabo Family Membership — One Family. One Year. A Lifetime of Memories.",
   description:
     "Build a personalized annual photography membership around your family, with two photography sessions to gift.",
-  // Staging only until launch approval: keep it out of search indexes.
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
   // Dedicated share image for this page only (the rest of the site keeps /og-share.jpg).
   openGraph: {
     type: "website",
@@ -45,10 +44,8 @@ export default function FamilyMembershipPage({ searchParams }: { searchParams?: 
 
   return (
     <main className="pt-20 min-h-screen bg-gray-50">
-      <div className="bg-amber-100 border-b border-amber-300 text-amber-900 text-sm px-4 py-2 text-center">
-        {isProduction
-          ? "Enrollment opens soon. Join the waitlist today to save your family's spot. No payment is taken."
-          : "Staging preview — terms decided Dec 15, 2026; final legal review and launch approval pending. No payment can be taken on this page."}
+      <div className="bg-green-50 border-b border-green-200 text-green-900 text-sm px-4 py-2 text-center">
+        Enrollment is now open. Your deposit secures your family&apos;s membership for all of 2027.
       </div>
       <section className="bg-white border-b py-4 sm:py-6 px-4 text-center">
         <div className="max-w-2xl mx-auto">

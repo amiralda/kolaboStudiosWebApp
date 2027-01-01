@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
       quoteToken: signed?.token ?? null,
       quoteId: signed?.payload.quoteId ?? null,
       expiresAt: signed?.payload.expiresAt ?? null,
-      paymentsEnabled: false,
+      paymentsEnabled: config.approved === true,
     })
   } catch (err) {
     if (err instanceof QuoteError) {
