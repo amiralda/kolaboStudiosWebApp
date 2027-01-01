@@ -129,6 +129,8 @@ describe("Kolabo phone (856) 462-4062 site-wide (Dany, 2026-12-30)", () => {
     const hits = execSync("grep -rlE '595[-. )]*5203|5955203' app components lib || true", { encoding: "utf8" }).trim()
     // 595-5203 stays for Zelle (terms), texts and WhatsApp (Dany, Dec 30 2026)
     expect(hits.split("\n").sort()).toEqual([
+      "app/api/webhook/stripe/route.ts",
+      "app/family-membership/success/page.tsx",
       "app/terms/page.tsx",
       "components/chat-widget.tsx",
       "components/contact-fab.tsx",

@@ -338,10 +338,10 @@ describe("Accelerated payoff math (not automated)", () => {
 })
 
 describe("Payment gate", () => {
-  it("terms are decided but payments stay closed", () => {
+  it("payments are open — approved by Dany Jan 1, 2027", () => {
     expect(C.decided).toBe(true)
-    expect(C.approved).toBe(false)
-    expect(() => assertPayable(C)).toThrow(/not approved/)
+    expect(C.approved).toBe(true)
+    expect(() => assertPayable(C)).not.toThrow()
   })
   it("formats cents", () => {
     expect(formatCents(150000)).toBe("$1,500.00")

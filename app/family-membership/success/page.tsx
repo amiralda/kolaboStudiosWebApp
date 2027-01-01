@@ -65,8 +65,8 @@ function SuccessContent() {
               hello@kolabostudios.com
             </a>{" "}
             or text{" "}
-            <a href="sms:+18563902347" className="text-primary hover:underline">
-              (856) 390-2347
+            <a href="sms:+18565955203" className="text-primary hover:underline">
+              (856) 595-5203
             </a>
             .
           </p>

@@ -106,7 +106,7 @@ async function handleMembershipCheckoutCompleted(session: Stripe.Checkout.Sessio
         <tr><td style="padding:8px;color:#555">Membership valid</td><td style="padding:8px;font-weight:600">${activationDate} – Dec 31, 2027</td></tr>
       </table>
       <p>We will be in touch within 24 hours to walk you through your sessions and set up your member account.</p>
-      <p>Questions? Reply to this email or text us at <a href="sms:+18563902347">(856) 390-2347</a>.</p>
+      <p>Questions? Reply to this email or text us at <a href="sms:+18565955203">(856) 595-5203</a>.</p>
       <p style="color:#555;font-size:12px">Kolabo Studios · Glassboro, NJ · <a href="https://kolabostudios.com">kolabostudios.com</a></p>
     </div>
   `
