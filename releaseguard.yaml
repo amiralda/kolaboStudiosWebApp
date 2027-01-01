@@ -1,13 +1,17 @@
+version: 1
+project:
+  name: "kolabo"
+profile: standard
 exceptions:
-  - file: lib/upload-token.ts
-    line: 76
-    rule: hardcoded-credential
+  - id: upload-token-hmac-false-positive
+    fingerprint: "RGF-c624057b37eb"
+    path: "lib/upload-token.ts"
+    false_positive: true
     justification: >
-      False positive. The function verifyUploadToken() performs HMAC-SHA256
-      token verification using a secret loaded at runtime from the
-      UPLOAD_TOKEN_SECRET environment variable (via getSigningSecret()). Line 76
-      is a type guard (`if (typeof token !== "string" || !token) return false`)
-      with no hardcoded secret or credential literal anywhere in the file.
+      False positive. verifyUploadToken() performs HMAC-SHA256 token
+      verification using a secret loaded at runtime from the
+      UPLOAD_TOKEN_SECRET environment variable (via getSigningSecret()).
+      Line 76 is a type guard with no hardcoded secret or credential
+      literal anywhere in the file.
     owner: dany.augustin@kolabostudios.com
-    reviewed: 2027-01-01
     expires: 2028-01-01
