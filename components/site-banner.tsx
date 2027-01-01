@@ -51,7 +51,7 @@ export function SiteBanner({ membershipLive }: { membershipLive: boolean }) {
           href="/family-membership?src=banner"
           className="shrink-0 text-[11px] sm:text-[11.5px] font-bold uppercase tracking-widest px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white text-[#0b6e63] transition-opacity hover:opacity-90"
         >
-          Join the waitlist
+          Enroll Now
         </a>
       </div>
       <button
