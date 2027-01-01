@@ -25,13 +25,13 @@ const JAN = "2027-01-15"
 const q = (members: number, settlementOptionId: any = "6m", extra: object = {}) =>
   buildQuote({ members, settlementOptionId, activationDate: JAN, ...extra }, C)
 
-describe("Decision 1 — $250 per credit, 2 to 6 members, + 2 gifts", () => {
+describe("Decision 1 — $350 per credit, 2 to 6 members, + 2 gifts", () => {
   it.each([
-    [2, 4, 100000, 1500],
-    [3, 5, 125000, 2000],
-    [4, 6, 150000, 2500],
-    [5, 7, 175000, 3000],
-    [6, 8, 200000, 3500],
+    [2, 4, 140000, 1500],
+    [3, 5, 175000, 2000],
+    [4, 6, 210000, 2500],
+    [5, 7, 245000, 3000],
+    [6, 8, 280000, 3500],
   ])("N=%i → %i credits, normal price %i cents, member discount %i bps", (n, credits, cents, bps) => {
     const r = q(n, "12m")
     expect(r.familyCredits).toBe(n)
@@ -61,16 +61,16 @@ describe("Decision 2 — standard and premium sessions", () => {
   })
 
   it.each([
-    ["birthday4", 15000],
+    ["birthday4", 20000],
     ["newborn2", 15000],
-    ["corporate2", 20000],
-    ["couples4", 25000],
-    ["maternity2", 30000],
-    ["realestate2", 40000],
+    ["corporate2", 25000],
+    ["couples4", 30000],
+    ["maternity2", 25000],
+    ["realestate2", 30000],
     ["graduation6", 55000],
-    ["engagement5", 85000],
-    ["event4", 75000],
-  ])("%s: premium fee = catalog − $250 = %i cents", (k, fee) => {
+    ["engagement4", 40000],
+    ["event4", 85000],
+  ])("%s: premium fee = catalog − $350 = %i cents", (k, fee) => {
     const r = creditRedemption(C, k)
     expect(r.use).toBe("premium")
     expect(r.upgradeFeeCents).toBe(fee)
@@ -87,7 +87,7 @@ describe("Decision 2 — standard and premium sessions", () => {
   it("weddings and seasonal promos cannot use a credit", () => {
     expect(() => creditRedemption(C, "wedding4")).toThrow(/cannot be booked/)
     expect(() => creditRedemption(C, "wedding8")).toThrow(/cannot be booked/)
-    expect(() => creditRedemption(C, "xmas_mini")).toThrow(/cannot be booked/)
+    expect(() => creditRedemption(C, "xmas_mini")).toThrow(/Unknown service/)
     expect(() => creditRedemption(C, "nope")).toThrow(/Unknown service/)
   })
 
@@ -116,13 +116,13 @@ describe("Decision 4 — member discount on eligible extras", () => {
       ],
     })
     const get = (k: string) => r.addOnLines.find((l) => l.key === k)!
-    expect(get("service:family3").memberDiscountCents).toBe(applyBps(30000, 2500))
+    expect(get("service:family3").memberDiscountCents).toBe(applyBps(45000, 2500))
     expect(get("service:wedding8").memberDiscountCents).toBe(0)
     expect(get("product:album-10x10").memberDiscountCents).toBe(0)
   })
 
   it("an extra service for a friend costs the member price and uses no credit", () => {
-    expect(memberServicePrice(C, 6, "service:family3")).toEqual({ grossCents: 30000, discountCents: 10500, netCents: 19500, eligible: true })
+    expect(memberServicePrice(C, 6, "service:family3")).toEqual({ grossCents: 45000, discountCents: 15750, netCents: 29250, eligible: true })
   })
 })
 
@@ -135,7 +135,7 @@ describe("Decision 5 — settlement ladder and deposit", () => {
     ["12m", 0],
   ])("%s → %i bps off the plan only", (id, bps) => {
     const r = q(4, id)
-    expect(r.core.settlementDiscountCents).toBe(applyBps(150000, bps))
+    expect(r.core.settlementDiscountCents).toBe(applyBps(210000, bps))
   })
 
   it("rejects a deposit below 35% or above the total; a larger deposit lowers the balance", () => {
@@ -150,7 +150,7 @@ describe("Decision 5 — settlement ladder and deposit", () => {
     const r = q(4, "full")
     expect(r.schedule).toHaveLength(1)
     expect(r.schedule[0].kind).toBe("full")
-    expect(r.contractTotalCents).toBe(127500)
+    expect(r.contractTotalCents).toBe(178500)
   })
 
   it("settlement discount never touches extras; member discount never touches the plan", () => {
@@ -172,7 +172,7 @@ describe("Decision 6 + 13 — calendar year, no proration, installment cap", () 
     for (const d of ["2027-01-01", "2027-06-10", "2027-11-30"]) {
       const r = buildQuote({ members: 4, settlementOptionId: "full", activationDate: d }, C)
       expect(r.termEndDate).toBe("2027-12-31")
-      expect(r.core.normalCents).toBe(150000)
+      expect(r.core.normalCents).toBe(210000)
     }
   })
 
@@ -217,16 +217,16 @@ describe("Decision 6 + 13 — calendar year, no proration, installment cap", () 
 
   it("Sarah's case: a family of 4 joining Oct 1 unlocks all 6 sessions before Dec 31", () => {
     const r = buildQuote({ members: 4, settlementOptionId: "3m", activationDate: "2027-10-01" }, C)
-    expect(r.contractTotalCents).toBe(135000)
-    expect(r.depositCents).toBe(47250)
+    expect(r.contractTotalCents).toBe(189000)
+    expect(r.depositCents).toBe(66150)
     expect(r.schedule.map((s) => [s.dueDate, s.amountCents])).toEqual([
-      ["2027-10-01", 47250],
-      ["2027-11-01", 43875],
-      ["2027-12-01", 43875],
+      ["2027-10-01", 66150],
+      ["2027-11-01", 61425],
+      ["2027-12-01", 61425],
     ])
     const base = { totalCredits: 6, coreNetCents: r.core.netCents, contractTotalCents: r.contractTotalCents, usedCredits: 0 }
-    expect(releasedCredits({ ...base, clearedCents: 47250 })).toBe(2)
-    expect(releasedCredits({ ...base, clearedCents: 135000 })).toBe(6)
+    expect(releasedCredits({ ...base, clearedCents: 66150 })).toBe(2)
+    expect(releasedCredits({ ...base, clearedCents: 189000 })).toBe(6)
   })
 
   it("rejects impossible dates", () => {
@@ -298,9 +298,9 @@ describe("Decision 10 — payment method and auto-pay points", () => {
 })
 
 describe("Worst case check from Sarah's memo", () => {
-  it("pay in full collects $212.50 per credit", () => {
+  it("pay in full collects $297.50 per credit", () => {
     const r = q(4, "full")
-    expect(r.core.netCents / r.totalIncludedCredits).toBe(21250)
+    expect(r.core.netCents / r.totalIncludedCredits).toBe(29750)
   })
 })
 
@@ -323,7 +323,7 @@ describe("Signed quotes — tamper, expiry, versions", () => {
   it("a later price version never changes a quote on this one", () => {
     const newer: MembershipConfig = { ...C, version: "v2", creditPriceCents: 30000 }
     expect(buildQuote(input, newer).contractTotalCents).not.toBe(quote.contractTotalCents)
-    expect(quote.configVersion).toBe("2026-12-15-v1")
+    expect(quote.configVersion).toBe("2026-12-23-v2")
   })
 })
 
@@ -369,18 +369,18 @@ describe("Email summary matches the page (Dany's test, Dec 15)", () => {
       { key: "product:print-set", quantity: 2 },
     ]
     const page = buildQuote({ members: 4, settlementOptionId: "12m", addOns, activationDate: "2027-01-01" }, C)
-    expect(page.contractTotalCents).toBe(196500)
-    expect(page.depositCents).toBe(68775)
+    expect(page.contractTotalCents).toBe(267750)
+    expect(page.depositCents).toBe(93713)
     const s = waitlistSummary({ members: 4, settlementOptionId: "12m", addOns, depositCents: page.depositCents, activationDate: "2027-01-01" })!
-    expect(s.totalUsd).toBe("$1,965.00")
-    expect(s.depositUsd).toBe("$687.75")
-    expect(s.extrasUsd).toBe("$465.00")
-    expect(s.memberSavingsUsd).toBe("$75.00")
+    expect(s.totalUsd).toBe("$2,677.50")
+    expect(s.depositUsd).toBe("$937.13")
+    expect(s.extrasUsd).toBe("$577.50")
+    expect(s.memberSavingsUsd).toBe("$112.50")
     expect(s.monthlyPayments).toBe(11)
   })
   it("an out-of-range deposit falls back to the minimum instead of failing", async () => {
     const { waitlistSummary } = await import("../lib/membership/summary")
-    expect(waitlistSummary({ members: 4, settlementOptionId: "12m", depositCents: 1, activationDate: "2027-01-01" })!.depositUsd).toBe("$525.00")
+    expect(waitlistSummary({ members: 4, settlementOptionId: "12m", depositCents: 1, activationDate: "2027-01-01" })!.depositUsd).toBe("$735.00")
   })
   it("no summary without a payment option or for custom-quote households", async () => {
     const { waitlistSummary } = await import("../lib/membership/summary")
