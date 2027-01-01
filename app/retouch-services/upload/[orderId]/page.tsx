@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
@@ -19,7 +19,8 @@ interface OrderData {
   createdAt: string
 }
 
-export default function UploadPage({ params }: { params: { orderId: string } }) {
+export default function UploadPage(props: { params: Promise<{ orderId: string }> }) {
+  const params = use(props.params);
   const router = useRouter()
   const [orderData, setOrderData] = useState<OrderData | null>(null)
   const [uploadStatus, setUploadStatus] = useState<'pending' | 'confirmed' | 'received'>('pending')
@@ -219,5 +220,5 @@ export default function UploadPage({ params }: { params: { orderId: string } }) 
         </Card>
       </div>
     </div>
-  )
+  );
 }

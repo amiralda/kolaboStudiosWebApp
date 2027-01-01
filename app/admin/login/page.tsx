@@ -20,7 +20,7 @@ export default async function AdminLoginPage() {
   // Already signed in? Go straight to the bookings list.
   const secret = getSessionSecret();
   if (secret) {
-    const token = cookies().get(SESSION_COOKIE)?.value;
+    const token = (await cookies()).get(SESSION_COOKIE)?.value;
     if (token && (await verifySessionToken(token, secret))) {
       redirect("/admin/bookings");
     }

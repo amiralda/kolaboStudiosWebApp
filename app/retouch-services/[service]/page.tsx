@@ -13,7 +13,8 @@ export async function generateStaticParams() {
   }))
 }
 
-export default function ServiceDetailPage({ params }: { params: { service: string } }) {
+export default async function ServiceDetailPage(props: { params: Promise<{ service: string }> }) {
+  const params = await props.params;
   const service = retouchServices.find(s => s.id === params.service)
   const portfolioItems = retouchPortfolio.filter(p => p.category.toLowerCase() === service?.category)
 

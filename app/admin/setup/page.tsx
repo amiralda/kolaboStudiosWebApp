@@ -12,11 +12,12 @@ export const metadata = {
   description: "Choose a password for your Kolabo Studios admin account.",
 };
 
-export default async function AdminSetupPage({
-  searchParams,
-}: {
-  searchParams: { token?: string; email?: string };
-}) {
+export default async function AdminSetupPage(
+  props: {
+    searchParams: Promise<{ token?: string; email?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const token = (searchParams.token ?? "").trim();
   const email = (searchParams.email ?? "").trim();
 

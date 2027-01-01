@@ -36,7 +36,8 @@ export const metadata: Metadata = {
   },
 }
 
-export default function FamilyMembershipPage({ searchParams }: { searchParams?: { src?: string | string[] } }) {
+export default async function FamilyMembershipPage(props: { searchParams?: Promise<{ src?: string | string[] }> }) {
+  const searchParams = await props.searchParams;
   if (!isMembershipVisible()) notFound()
   const rawSrc = Array.isArray(searchParams?.src) ? searchParams?.src[0] : searchParams?.src
   const source = rawSrc && /^[a-z0-9_-]{1,30}$/i.test(rawSrc) ? rawSrc.toLowerCase() : "direct"

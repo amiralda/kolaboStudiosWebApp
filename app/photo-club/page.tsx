@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function PhotoClubPage({ searchParams }: { searchParams?: { src?: string | string[] } }) {
+export default async function PhotoClubPage(props: { searchParams?: Promise<{ src?: string | string[] }> }) {
+  const searchParams = await props.searchParams;
   if (!isPhotoClubVisible()) notFound()
   const rawSrc = Array.isArray(searchParams?.src) ? searchParams?.src[0] : searchParams?.src
   const source = rawSrc && /^[a-z0-9_-]{1,30}$/i.test(rawSrc) ? rawSrc.toLowerCase() : "direct"

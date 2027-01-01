@@ -23,7 +23,8 @@ type Row = {
   created_at: string
 }
 
-export default async function AdminPhotoClubPage({ searchParams }: { searchParams?: { env?: string } }) {
+export default async function AdminPhotoClubPage(props: { searchParams?: Promise<{ env?: string }> }) {
+  const searchParams = await props.searchParams;
   const current = photoClubDataEnvironment()
   const env = searchParams?.env === "live" || searchParams?.env === "staging" ? searchParams.env : current
 

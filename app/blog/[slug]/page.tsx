@@ -330,7 +330,8 @@ const getBlogPost = (slug: string) => {
   return posts[slug as keyof typeof posts] || null
 }
 
-export default function BlogPostPage({ params }: { params: { slug: string } }) {
+export default async function BlogPostPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const post = getBlogPost(params.slug)
 
   if (!post) {
