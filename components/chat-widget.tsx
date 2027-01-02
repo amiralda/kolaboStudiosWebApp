@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useRef, useEffect, useState } from 'react'
-import { X, Send, MessageCircle, Phone, MessageSquareText, Minimize2 } from 'lucide-react'
+import { X, Send, MessageCircle, Phone, MessageSquareText, Minimize2, Maximize2 } from 'lucide-react'
 
 type Lang = 'en' | 'fr' | 'es' | 'ht'
 
@@ -211,7 +211,7 @@ export default function ChatWidget() {
           {/* Header */}
           <div
             className="relative flex items-center gap-3 px-4 py-3 text-white rounded-t-2xl shrink-0"
-            style={XMAS ? { background: 'linear-gradient(135deg, #1a5c2a 0%, #8b0000 100%)' } : {}}
+            style={{ background: XMAS ? 'linear-gradient(135deg, #1a5c2a 0%, #8b0000 100%)' : 'linear-gradient(135deg, #0f4c5c 0%, #1a7a8a 100%)' }}
           >
             {XMAS && (
               <span className="absolute inset-x-0 top-0 flex justify-around px-2 pointer-events-none select-none text-[10px] opacity-40">
@@ -244,7 +244,7 @@ export default function ChatWidget() {
                 aria-label={minimized ? "Expand" : "Minimize"}
                 title={minimized ? "Expand" : "Minimize"}
               >
-                <Minimize2 className="w-4 h-4" />
+                {minimized ? <Maximize2 className="w-4 h-4" /> : <Minimize2 className="w-4 h-4" />}
               </button>
               <button
                 onClick={() => setOpen(false)}
