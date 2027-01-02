@@ -67,12 +67,13 @@ async function upstashCheck(
       console.warn("[rate-limit] Upstash request failed:", res.status)
       return null
     }
-    const data = (await res.json()) as {
-      result?: Array<{ result?: number | string }>
-    }
-    const count = Number(data?.result?.[0]?.result)
+    const data = await res.json()
+    // Upstash /pipeline returns a bare array: [{"result":1},{"result":1}]
+    const count = Number(
+      Array.isArray(data) ? data[0]?.result : data?.result?.[0]?.result
+    )
     if (!Number.isFinite(count)) {
-      console.warn("[rate-limit] Upstash unexpected response")
+      console.warn("[rate-limit] Upstash unexpected response:", JSON.stringify(data))
       return null
     }
     return count <= limit
