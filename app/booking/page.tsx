@@ -266,7 +266,7 @@ function BookingForm() {
 
         <label className="flex items-start gap-2 mb-3">
           <input type="checkbox" className="mt-0.5" checked={agree} onChange={(e) => setAgree(e.target.checked)} required />
-          <span className="text-sm">I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline text-teal-700">Terms of Service</a> and understand a 60% non-refundable deposit is required to confirm my date.</span>
+          <span className="text-sm">I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline text-teal-700">Terms of Service</a> and understand a 60% deposit is required to confirm my date.</span>
         </label>
 
         <label className="flex items-start gap-2 mb-6">
