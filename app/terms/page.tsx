@@ -14,7 +14,7 @@ export default function TermsPage() {
       </div>
 
       <h1 className="text-3xl font-bold font-sora mb-2">Terms of Service</h1>
-      <p className="text-gray-500 text-sm mb-10">Last updated: December 24, 2026</p>
+      <p className="text-gray-500 text-sm mb-10">Last updated: January 1, 2027</p>
 
       <div className="prose prose-gray max-w-none space-y-8">
 
@@ -45,15 +45,27 @@ export default function TermsPage() {
               before it begins.
             </p>
             <p>
-              <strong>Cancellation.</strong> If you cancel or do not show up, Kolabo Studios retains
-              whichever is larger: (a) the deposit already paid, or (b) the full price of any sessions
-              already delivered at the catalog rate. Any amount you paid above that figure will be
-              refunded within 10 business days.
+              <strong>Cancellation by you.</strong> Amounts you have paid are applied first to any sessions
+              already delivered at the full catalog rate. Your 60% deposit is not refunded in cash; it
+              remains as a studio credit toward a future booking, valid for 12 months from the original
+              session date. Any amount you paid above the deposit plus the cost of delivered sessions will
+              be refunded within 10 business days.
             </p>
             <p>
-              <strong>Rescheduling.</strong> You may reschedule once at no extra charge, subject to
-              studio availability, provided you notify us at least 48 hours before your session. The
-              deposit transfers to the new date.
+              <strong>Force majeure.</strong> If an event beyond either party's control — such as severe
+              weather, serious illness, or emergency — prevents the session from taking place, 75% of
+              amounts paid will be refunded and Kolabo Studios will retain 25%. Either party may instead
+              agree to reschedule under the rescheduling terms below.
+            </p>
+            <p>
+              <strong>Cancellation by Kolabo Studios.</strong> If Kolabo Studios cancels your session for
+              any reason, you will receive a full refund of all amounts paid.
+            </p>
+            <p>
+              <strong>Rescheduling.</strong> You may reschedule once at no extra charge, subject to studio
+              availability, provided you notify us at least 48 hours before your session. The deposit
+              transfers to the new date. Each additional reschedule after the first is subject to a $50
+              rescheduling fee.
             </p>
           </div>
         </section>
@@ -67,19 +79,33 @@ export default function TermsPage() {
               regardless of when the plan was purchased.
             </p>
             <p>
-              <strong>Deposit.</strong> The enrollment deposit for a Family Membership plan is
-              non-refundable once paid.
+              <strong>Included sessions.</strong> Each plan includes standard session credits as shown on
+              the membership page at the time of enrollment. One credit equals one standard session
+              (catalog price up to $450). Two of the included sessions are gift sessions that may be used
+              for people outside the household.
             </p>
             <p>
-              <strong>Sessions.</strong> Session credits included in a plan must be used before December
-              31 of the membership year. Sessions not scheduled and completed by December 31 are forfeited
-              with no refund or rollover.
+              <strong>Premium sessions.</strong> Sessions with a catalog price above $450 may be booked
+              using one credit plus an upgrade fee equal to the catalog price minus $350. The member
+              discount does not apply to upgrade fees.
+            </p>
+            <p>
+              <strong>Member discount.</strong> Members receive a discount of 15–35% (by household size)
+              on eligible additional services — meaning additional sessions or services at catalog price
+              beyond the included credits. The discount does not apply to premium session upgrade fees or
+              to physical products such as prints, frames or albums.
+            </p>
+            <p>
+              <strong>Payments.</strong> A 35% enrollment deposit is required to confirm a plan; this
+              deposit is non-refundable. The balance may be paid in full or in equal monthly installments
+              as shown at enrollment. Installments more than 7 days past due will pause plan sessions
+              until the account is brought current.
             </p>
             <p>
               <strong>Cancellation.</strong> If a member cancels mid-year, Kolabo Studios retains
               whichever is larger: (a) the non-refundable enrollment deposit, or (b) the full catalog
               price of all sessions already used (at the standard rate without membership discount). Any
-              amount paid above that figure will be refunded pro-rata.
+              amount paid above that figure will be refunded within 10 business days.
             </p>
             <p>
               <strong>Waitlist.</strong> Joining the waitlist does not create a contract and does not
@@ -90,7 +116,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-semibold mb-3">4. Photo delivery and intellectual property</h2>
+          <h2 className="text-xl font-semibold mb-3">4. Photo delivery, intellectual property and authorization</h2>
           <div className="space-y-3 text-gray-700 leading-relaxed">
             <p>
               Edited photographs are delivered digitally. Kolabo Studios retains the copyright in all
@@ -100,6 +126,12 @@ export default function TermsPage() {
             <p>
               Gallery access is provided for 364 days from the delivery date. After that period photos
               are moved to a private archive; access requires a request to the studio.
+            </p>
+            <p>
+              <strong>Photo authorization.</strong> By accepting and signing the booking agreement, you
+              authorize Kolabo Studios to use all photographs from your session — including photographs
+              of minors under 18 for whom you are the parent or legal representative — in its portfolio,
+              website, social media and marketing.
             </p>
           </div>
         </section>
@@ -116,7 +148,15 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-semibold mb-3">6. Limitation of liability</h2>
+          <h2 className="text-xl font-semibold mb-3">6. Photo Club</h2>
+          <p className="text-gray-700 leading-relaxed">
+            The Kolabo Photo Club is currently waitlist-only. Joining the waitlist does not create a
+            contract and does not require payment. Full Photo Club terms will be presented at enrollment.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-xl font-semibold mb-3">7. Limitation of liability</h2>
           <p className="text-gray-700 leading-relaxed">
             In the unlikely event of equipment failure, illness or circumstances beyond the studio's
             control that prevent a session from taking place, our liability is limited to a full refund
@@ -125,7 +165,15 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-semibold mb-3">7. Changes to these terms</h2>
+          <h2 className="text-xl font-semibold mb-3">8. Governing law</h2>
+          <p className="text-gray-700 leading-relaxed">
+            These terms are governed by the laws of the State of New Jersey. Any dispute will be resolved
+            in the state or federal courts located in New Jersey.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-xl font-semibold mb-3">9. Changes to these terms</h2>
           <p className="text-gray-700 leading-relaxed">
             We may update these terms as our services evolve. The date at the top of this page reflects
             the most recent revision. Terms in effect at the time of your booking apply to that booking.
@@ -133,7 +181,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-xl font-semibold mb-3">8. Contact</h2>
+          <h2 className="text-xl font-semibold mb-3">10. Contact</h2>
           <p className="text-gray-700 leading-relaxed">
             Kolabo Studios / Kolabo Services LLC<br />
             Glassboro, New Jersey<br />
@@ -148,14 +196,6 @@ export default function TermsPage() {
           <Link href="/" className="hover:underline">Home</Link>
         </div>
 
-        <div className="border-t pt-6">
-          <p className="text-xs text-gray-400 italic">
-            ⚠️ Flag for professional review before paid enrollment opens: Sections 3 and 6 contain
-            cancellation, forfeiture and liability clauses that should be reviewed by a qualified
-            attorney for compliance with applicable New Jersey consumer protection law before paid
-            Family Membership enrollment is activated.
-          </p>
-        </div>
       </div>
     </main>
   )

@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       </div>
 
       <h1 className="text-3xl font-bold font-sora mb-2">Privacy Policy</h1>
-      <p className="text-gray-500 text-sm mb-10">Last updated: December 24, 2026</p>
+      <p className="text-gray-500 text-sm mb-10">Last updated: January 1, 2027</p>
 
       <div className="prose prose-gray max-w-none space-y-8">
 
@@ -49,11 +49,42 @@ export default function PrivacyPage() {
               </p>
             </div>
             <div>
-              <h3 className="font-medium text-gray-900 mb-1">Family Membership waitlist</h3>
+              <h3 className="font-medium text-gray-900 mb-1">Photographs and galleries</h3>
               <p className="text-gray-700 leading-relaxed">
-                If you join the Family Membership waitlist we collect your name, email address, phone number
-                (optional) and your plan preferences (household size and chosen plan). We use this only to
-                contact you when enrollment opens.
+                Photographs taken during your session are stored securely and made available to you through
+                a private gallery link. Gallery access is provided for 364 days from the delivery date, after
+                which photos are moved to a private archive accessible only to Kolabo Studios staff. Archived
+                photos are not deleted without notice.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-medium text-gray-900 mb-1">Sarah chat</h3>
+              <p className="text-gray-700 leading-relaxed">
+                Messages you send to the on-site Sarah assistant are processed to generate a response. Chat
+                history is stored in your browser session only and is not permanently retained on our servers
+                after the conversation ends.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-medium text-gray-900 mb-1">Family Membership enrollment and waitlist</h3>
+              <p className="text-gray-700 leading-relaxed">
+                If you join the Family Membership waitlist or enroll in a plan we collect your name, email
+                address, phone number (optional) and your plan preferences (household size and chosen plan).
+                We use this to contact you about your enrollment and to administer your membership.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-medium text-gray-900 mb-1">Photo Club waitlist</h3>
+              <p className="text-gray-700 leading-relaxed">
+                If you join the Photo Club waitlist we collect your name, email address and optionally your
+                phone number. We use this only to notify you when Photo Club enrollment opens.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-medium text-gray-900 mb-1">Retouching orders</h3>
+              <p className="text-gray-700 leading-relaxed">
+                If you place a retouching order you upload photos to our secure platform. These photos are
+                used solely to fulfill your order and are not shared with third parties.
               </p>
             </div>
             <div>
@@ -92,9 +123,16 @@ export default function PrivacyPage() {
             Your data is stored in a Supabase database with row-level security enabled. All connections
             use HTTPS. Passwords are hashed using a secure algorithm and are never readable by staff.
             Session tokens are signed and expire automatically. We do not sell, rent or share your personal
-            information with third parties except as described in this policy (Stripe for payments, Resend
-            for transactional email delivery) or as required by law.
+            information with third parties except as described in this policy or as required by law.
+            Processors we use include:
           </p>
+          <ul className="list-disc pl-6 mt-3 space-y-1 text-gray-700">
+            <li><strong>Stripe</strong> — payment processing</li>
+            <li><strong>Resend</strong> — transactional email delivery</li>
+            <li><strong>Vercel</strong> — website hosting and anonymous page-view analytics</li>
+            <li><strong>Google Drive</strong> — secure client photo archive</li>
+            <li><strong>Upstash</strong> — security rate limiting (processes IP addresses to prevent abuse; no personal data is stored beyond the rate-limit window)</li>
+          </ul>
         </section>
 
         <section>
@@ -110,10 +148,10 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-xl font-semibold mb-3">5. Cookies</h2>
           <p className="text-gray-700 leading-relaxed">
-            Our website sets one functional cookie when you log in to your portal account
-            (<code className="bg-gray-100 px-1 rounded text-sm">kolabo_portal_session</code>). This cookie
-            is strictly necessary for authentication and contains no personal information — only an
-            encrypted session identifier. No advertising or tracking cookies are used.
+            Our website sets functional cookies when you log in to your portal account or when staff sign
+            in to the admin area. These cookies are strictly necessary for authentication and contain no
+            personal information — only encrypted session identifiers. No advertising or tracking cookies
+            are used.
           </p>
         </section>
 
@@ -125,6 +163,10 @@ export default function PrivacyPage() {
             <a href="mailto:hello@kolabostudios.com" className="text-teal-600 hover:underline">
               hello@kolabostudios.com
             </a>. We will respond within 30 days.
+          </p>
+          <p className="text-gray-700 leading-relaxed mt-3">
+            If a data breach affects your personal information, we will notify you as required by New
+            Jersey law.
           </p>
         </section>
 
@@ -148,13 +190,11 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <div className="border-t pt-6">
-          <p className="text-xs text-gray-400 italic">
-            ⚠️ Flag for professional review before paid enrollment opens: Sections 3–4 reference data
-            retention periods that should be confirmed by a qualified attorney for compliance with
-            applicable New Jersey and federal law.
-          </p>
+        <div className="border-t pt-6 flex gap-6 text-sm text-gray-500">
+          <Link href="/terms" className="hover:underline">Terms of Service</Link>
+          <Link href="/" className="hover:underline">Home</Link>
         </div>
+
       </div>
     </main>
   )
