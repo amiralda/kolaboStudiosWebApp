@@ -86,7 +86,7 @@ export function PlanBuilder({ allowDatePreview = false, source = "direct" }: { a
     { state: "idle" | "loading" } | { state: "ok"; matches: boolean; quoteId: string | null; quoteToken: string | null; paymentsEnabled: boolean } | { state: "error"; message: string }
   >({ state: "idle" })
   const [enrollState, setEnrollState] = useState<{ state: "idle" | "sending" } | { state: "error"; message: string }>({ state: "idle" })
-  const [wl, setWl] = useState({ fullName: "", email: "", phone: "", contactPreference: "email", contactConsent: false, marketingConsent: false, smsConsent: false, company: "" })
+  const [wl, setWl] = useState({ fullName: "", email: "", phone: "", contactPreference: "email", contactConsent: false, marketingConsent: false, smsConsent: false, photoAuth: false, company: "" })
   const [wlState, setWlState] = useState<{ state: "idle" | "sending" | "done" } | { state: "error"; message: string }>({ state: "idle" })
 
   useEffect(() => {
@@ -752,6 +752,10 @@ export function PlanBuilder({ allowDatePreview = false, source = "direct" }: { a
                       <input type="checkbox" required className="mt-1" checked={wl.contactConsent} onChange={(e) => setWl({ ...wl, contactConsent: e.target.checked })} />
                       <span>I want to enroll in the Kolabo Family Membership and agree to be contacted about my plan.</span>
                     </label>
+                    <label className="text-sm sm:col-span-2 flex gap-2 items-start">
+                      <input type="checkbox" required className="mt-1" checked={wl.photoAuth} onChange={(e) => setWl({ ...wl, photoAuth: e.target.checked })} />
+                      <span>I authorize Kolabo Studios to use photographs from my family&apos;s sessions — including photographs of minors under 18 for whom I am the parent or legal representative — in its portfolio, website, social media and marketing.</span>
+                    </label>
                     {wl.phone.trim() && (
                       <label className="text-sm sm:col-span-2 flex gap-2 items-start">
                         <input type="checkbox" className="mt-1" checked={wl.smsConsent} onChange={(e) => setWl({ ...wl, smsConsent: e.target.checked })} />
@@ -806,6 +810,10 @@ export function PlanBuilder({ allowDatePreview = false, source = "direct" }: { a
                       <label className="text-sm sm:col-span-2 flex gap-2 items-start">
                         <input type="checkbox" required className="mt-1" checked={wl.contactConsent} onChange={(e) => setWl({ ...wl, contactConsent: e.target.checked })} />
                         <span>Contact me about the Kolabo Family Membership and when enrollment opens.</span>
+                      </label>
+                      <label className="text-sm sm:col-span-2 flex gap-2 items-start">
+                        <input type="checkbox" required className="mt-1" checked={wl.photoAuth} onChange={(e) => setWl({ ...wl, photoAuth: e.target.checked })} />
+                        <span>I authorize Kolabo Studios to use photographs from my family&apos;s sessions — including photographs of minors under 18 for whom I am the parent or legal representative — in its portfolio, website, social media and marketing.</span>
                       </label>
                       {wl.phone.trim() && (
                         <label className="text-sm sm:col-span-2 flex gap-2 items-start">

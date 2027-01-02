@@ -53,6 +53,7 @@ const BookingRequestSchema = z.object({
   // the normal success response so the bot cannot tell it was caught).
   company: z.string().max(100).optional(),
   promoCode: z.string().max(20).trim().toUpperCase().optional(),
+  photoAuthorizationGiven: z.literal(true, { error: "Photo authorization is required." }),
   // Test flag: set when the booking form URL contains ?test=1
   isTest: z.boolean().optional().default(false),
 })
@@ -87,7 +88,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { serviceKey, name, email, phone, date, time, location, details, company, promoCode, isTest } =
+    const { serviceKey, name, email, phone, date, time, location, details, company, promoCode, photoAuthorizationGiven, isTest } =
       parsed.data
 
     // Honeypot filled: spam bot. Log it and return the normal success
@@ -150,6 +151,7 @@ export async function POST(request: NextRequest) {
         deposit_cents: depositUsd * 100,
         status: "new",
         is_test: isTest ?? false,
+        photo_authorization_given: photoAuthorizationGiven === true,
         ...(promoCode ? { promo_code: promoCode, discount_usd: discountUsd } : {}),
       })
       if (dbError) {

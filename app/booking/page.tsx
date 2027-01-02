@@ -42,6 +42,7 @@ function BookingForm() {
   const [promoChecking, setPromoChecking] = React.useState(false);
   const [company, setCompany] = React.useState<string>("");
   const [agree, setAgree] = React.useState<boolean>(false);
+  const [photoAuth, setPhotoAuth] = React.useState<boolean>(false);
   const [isTest] = React.useState<boolean>(searchParams.get("test") === "1");
   const [loading, setLoading] = React.useState(false);
   const [status, setStatus] = React.useState<{ type: "error"; message: string } | null>(null);
@@ -117,6 +118,10 @@ function BookingForm() {
       setStatus({ type: "error", message: "Please accept the terms to continue." });
       return;
     }
+    if (!photoAuth) {
+      setStatus({ type: "error", message: "Please accept the photo authorization to continue." });
+      return;
+    }
     if (!name || !clientEmail || !phone || !date || !time || !location || !details) {
       setStatus({ type: "error", message: "Please fill in all fields so we can prepare your estimate." });
       return;
@@ -131,7 +136,7 @@ function BookingForm() {
       const res = await fetch("/api/booking-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ serviceKey: service, name, email: clientEmail, phone, date, time, location, details, company, promoCode: promoCode.trim().toUpperCase() || undefined, isTest }),
+        body: JSON.stringify({ serviceKey: service, name, email: clientEmail, phone, date, time, location, details, company, promoCode: promoCode.trim().toUpperCase() || undefined, photoAuthorizationGiven: true, isTest }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Could not send your booking request.");
@@ -259,12 +264,17 @@ function BookingForm() {
           <p className="font-medium text-zinc-800 mt-2">No payment due today. Currency: USD</p>
         </div>
 
-        <label className="flex items-center gap-2 mb-6">
-          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-          <span className="text-sm">I agree to the terms and understand a 60% non-refundable deposit is required to confirm my date.</span>
+        <label className="flex items-start gap-2 mb-3">
+          <input type="checkbox" className="mt-0.5" checked={agree} onChange={(e) => setAgree(e.target.checked)} required />
+          <span className="text-sm">I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline text-teal-700">Terms of Service</a> and understand a 60% non-refundable deposit is required to confirm my date.</span>
         </label>
 
-        <Button type="submit" disabled={loading || !agree} className="w-full">
+        <label className="flex items-start gap-2 mb-6">
+          <input type="checkbox" className="mt-0.5" checked={photoAuth} onChange={(e) => setPhotoAuth(e.target.checked)} required />
+          <span className="text-sm">I authorize Kolabo Studios to use photographs from my session — including photographs of minors under 18 for whom I am the parent or legal representative — in its portfolio, website, social media and marketing.</span>
+        </label>
+
+        <Button type="submit" disabled={loading || !agree || !photoAuth} className="w-full">
           {loading ? "Sending…" : "Send Booking Request"}
         </Button>
       </form>
